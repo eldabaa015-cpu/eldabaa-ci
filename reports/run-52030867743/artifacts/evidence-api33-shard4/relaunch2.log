@@ -1,0 +1,7 @@
+Starting: Intent { cmp=io.appium.android.apis/.ApiDemos }
+Status: ok
+LaunchState: COLD
+Activity: io.appium.android.apis/.ApiDemos
+TotalTime: 1663
+WaitTime: 1670
+Complete

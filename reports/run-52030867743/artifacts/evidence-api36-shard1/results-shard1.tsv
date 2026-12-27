@@ -1,0 +1,3 @@
+install	PASS	adb install -r -g: Success	evidence/s0-installed.png
+cold-launch	PASS	TotalTime: 2004	evidence/s1-launch.png
+no-crash-on-launch	PASS	no crash buffer entries for io.appium.android.apis	evidence/s1-launch.png

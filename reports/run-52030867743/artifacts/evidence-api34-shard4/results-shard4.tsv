@@ -1,0 +1,4 @@
+install	PASS	adb install -r -g: Success	evidence/s0-installed.png
+three-relaunches	PASS	3 cold starts all reached foreground	evidence/s4-relaunch3.png
+no-crash-stability	PASS	no crash entries across 3 relaunches	evidence/s4-relaunch3.png
+no-anr	PASS	no ANR record for io.appium.android.apis	evidence/s4-relaunch3.png
