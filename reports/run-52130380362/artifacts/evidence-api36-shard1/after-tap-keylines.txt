@@ -1,0 +1,10 @@
+12-27 15:33:17.273   653  1713 W ActivityTaskManager: callingPackage for (uid=2000, pid=4206) has no WPC
+12-27 15:33:17.302   653  1713 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.eldabaa.oproom/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 15:33:17.793   653   677 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{219966817 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+12-27 15:33:17.807   653   677 W ActivityTaskManager: Activity pause timeout for ActivityRecord{219966817 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+12-27 15:33:20.066   653   674 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity for user 0: +2s693ms
+12-27 15:33:24.142  4366  4366 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 15:33:24.163  4366  4366 I AndroidRuntime: Using default boot image
+12-27 15:33:24.163  4366  4366 I AndroidRuntime: Leaving lock profiling enabled
+12-27 15:33:24.515  4366  4366 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 15:33:25.775  4366  4366 D AndroidRuntime: Shutting down VM
