@@ -75,6 +75,29 @@ case "$SHARD" in
   adb logcat -d -v threadtime > "$OUT/logcat-30s.txt" 2>/dev/null
   if fg_ok; then record "foreground-after-30s" PASS "app in foreground 30 s after launch" "$OUT/s1-diag-30s.png"
   else record "foreground-after-30s" FAIL "app not in foreground 30 s after launch" "$OUT/s1-diag-30s.png"; fi
+  # --- tap journey: type a dummy URL, press the save-and-open button, watch 30 s ---
+  TAPURL="${TAP_URL:-http://10.0.2.2:9/company?k=test}"
+  adb shell am force-stop "$PKG"; sleep 1
+  adb logcat -c 2>/dev/null || true
+  adb shell am start -W -n "$PKG/$ACT" > "$OUT/launch-tap.log" 2>&1
+  sleep 4
+  adb shell uiautomator dump /sdcard/uitap.xml >/dev/null 2>&1; adb pull /sdcard/uitap.xml "$OUT/ui-tap.xml" >/dev/null 2>&1
+  field_xy=$(grep -oE '<node[^>]*class="android.widget.EditText"[^>]*>' "$OUT/ui-tap.xml" 2>/dev/null | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
+  btn_xy=$(grep -oE '<node[^>]*text="حفظ وفتح"[^>]*>' "$OUT/ui-tap.xml" 2>/dev/null | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
+  [ -n "$field_xy" ] || field_xy="540 1026"
+  [ -n "$btn_xy" ] || btn_xy="540 1190"
+  log "tap journey: field=[$field_xy] button=[$btn_xy] url=$TAPURL"
+  adb shell input tap $field_xy; sleep 2
+  adb shell input text "$TAPURL"; sleep 2
+  shot "s1-tap-typed"
+  adb shell input tap $btn_xy; sleep 30
+  shot "s1-tap-after-30s"
+  adb logcat -d -v threadtime > "$OUT/logcat-after-tap.txt" 2>/dev/null
+  grep -E "START u0|ActivityTaskManager|ActivityManager: startActivity|FATAL EXCEPTION|AndroidRuntime" "$OUT/logcat-after-tap.txt" 2>/dev/null | head -200 > "$OUT/after-tap-keylines.txt"
+  n_start=$(grep -c "START u0" "$OUT/logcat-after-tap.txt" 2>/dev/null || true)
+  n_fatal=$(grep -c "FATAL EXCEPTION" "$OUT/logcat-after-tap.txt" 2>/dev/null || true); n_start=${n_start:-0}; n_fatal=${n_fatal:-0}
+  if fg_ok; then record "foreground-after-tap" PASS "app in foreground 30 s after pressing the button; START u0 lines=$n_start; FATAL=$n_fatal" "$OUT/s1-tap-after-30s.png"
+  else record "foreground-after-tap" FAIL "app left the foreground within 30 s of pressing the button; START u0 lines=$n_start; FATAL=$n_fatal" "$OUT/s1-tap-after-30s.png"; fi
   # settled first screen: wait for content to render (>=5s after launch), then capture
   sleep 9
   shot "s1-settled"
