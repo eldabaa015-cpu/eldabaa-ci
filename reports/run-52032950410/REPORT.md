@@ -1,0 +1,88 @@
+# Emulator test run 52032950410
+
+- label: demo-apk
+- apk: https://github.com/appium/android-apidemos/releases/download/v3.1.0/ApiDemos-debug.apk
+- sha256: b13059630dfea8ec2828797911e4ce1893be3adac5cc9db61421434f7987f2d3
+- package: io.appium.android.apis
+- minSdk: 21 · targetSdk: 28
+- matrix: api [30,33,34,35,36] x shard [1,2,3,4] = 20 jobs
+
+| api | shard | check | result | evidence |
+|-----|-------|-------|--------|----------|
+| 30 | 1 | install | PASS | ![install](artifacts/evidence-api30-shard1/s0-installed.png) |
+| 30 | 1 | cold-launch | PASS | ![cold-launch](artifacts/evidence-api30-shard1/s1-launch.png) |
+| 30 | 1 | no-crash-on-launch | PASS | ![no-crash-on-launch](artifacts/evidence-api30-shard1/s1-launch.png) |
+| 30 | 2 | install | PASS | ![install](artifacts/evidence-api30-shard2/s0-installed.png) |
+| 30 | 2 | ui-tree | PASS | ![ui-tree](artifacts/evidence-api30-shard2/s2-home.png) |
+| 30 | 2 | scroll | PASS | ![scroll](artifacts/evidence-api30-shard2/s2-scrolled.png) |
+| 30 | 2 | no-crash-ui | PASS | ![no-crash-ui](artifacts/evidence-api30-shard2/s2-scrolled.png) |
+| 30 | 3 | install | PASS | ![install](artifacts/evidence-api30-shard3/s0-installed.png) |
+| 30 | 3 | background-resume | PASS | ![background-resume](artifacts/evidence-api30-shard3/s3-resume.png) |
+| 30 | 3 | rotation | PASS | ![rotation](artifacts/evidence-api30-shard3/s3-landscape.png) |
+| 30 | 3 | no-crash-lifecycle | PASS | ![no-crash-lifecycle](artifacts/evidence-api30-shard3/s3-portrait-again.png) |
+| 30 | 4 | install | PASS | ![install](artifacts/evidence-api30-shard4/s0-installed.png) |
+| 30 | 4 | three-relaunches | PASS | ![three-relaunches](artifacts/evidence-api30-shard4/s4-relaunch3.png) |
+| 30 | 4 | no-crash-stability | PASS | ![no-crash-stability](artifacts/evidence-api30-shard4/s4-relaunch3.png) |
+| 30 | 4 | no-anr | PASS | ![no-anr](artifacts/evidence-api30-shard4/s4-relaunch3.png) |
+| 33 | 1 | install | PASS | ![install](artifacts/evidence-api33-shard1/s0-installed.png) |
+| 33 | 1 | cold-launch | PASS | ![cold-launch](artifacts/evidence-api33-shard1/s1-launch.png) |
+| 33 | 1 | no-crash-on-launch | PASS | ![no-crash-on-launch](artifacts/evidence-api33-shard1/s1-launch.png) |
+| 33 | 2 | install | PASS | ![install](artifacts/evidence-api33-shard2/s0-installed.png) |
+| 33 | 2 | ui-tree | PASS | ![ui-tree](artifacts/evidence-api33-shard2/s2-home.png) |
+| 33 | 2 | scroll | PASS | ![scroll](artifacts/evidence-api33-shard2/s2-scrolled.png) |
+| 33 | 2 | no-crash-ui | PASS | ![no-crash-ui](artifacts/evidence-api33-shard2/s2-scrolled.png) |
+| 33 | 3 | install | PASS | ![install](artifacts/evidence-api33-shard3/s0-installed.png) |
+| 33 | 3 | background-resume | PASS | ![background-resume](artifacts/evidence-api33-shard3/s3-resume.png) |
+| 33 | 3 | rotation | PASS | ![rotation](artifacts/evidence-api33-shard3/s3-landscape.png) |
+| 33 | 3 | no-crash-lifecycle | PASS | ![no-crash-lifecycle](artifacts/evidence-api33-shard3/s3-portrait-again.png) |
+| 33 | 4 | install | PASS | ![install](artifacts/evidence-api33-shard4/s0-installed.png) |
+| 33 | 4 | three-relaunches | PASS | ![three-relaunches](artifacts/evidence-api33-shard4/s4-relaunch3.png) |
+| 33 | 4 | no-crash-stability | PASS | ![no-crash-stability](artifacts/evidence-api33-shard4/s4-relaunch3.png) |
+| 33 | 4 | no-anr | PASS | ![no-anr](artifacts/evidence-api33-shard4/s4-relaunch3.png) |
+| 34 | 1 | install | PASS | ![install](artifacts/evidence-api34-shard1/s0-installed.png) |
+| 34 | 1 | cold-launch | PASS | ![cold-launch](artifacts/evidence-api34-shard1/s1-launch.png) |
+| 34 | 1 | no-crash-on-launch | PASS | ![no-crash-on-launch](artifacts/evidence-api34-shard1/s1-launch.png) |
+| 34 | 2 | install | PASS | ![install](artifacts/evidence-api34-shard2/s0-installed.png) |
+| 34 | 2 | ui-tree | PASS | ![ui-tree](artifacts/evidence-api34-shard2/s2-home.png) |
+| 34 | 2 | scroll | PASS | ![scroll](artifacts/evidence-api34-shard2/s2-scrolled.png) |
+| 34 | 2 | no-crash-ui | PASS | ![no-crash-ui](artifacts/evidence-api34-shard2/s2-scrolled.png) |
+| 34 | 3 | install | PASS | ![install](artifacts/evidence-api34-shard3/s0-installed.png) |
+| 34 | 3 | background-resume | PASS | ![background-resume](artifacts/evidence-api34-shard3/s3-resume.png) |
+| 34 | 3 | rotation | PASS | ![rotation](artifacts/evidence-api34-shard3/s3-landscape.png) |
+| 34 | 3 | no-crash-lifecycle | PASS | ![no-crash-lifecycle](artifacts/evidence-api34-shard3/s3-portrait-again.png) |
+| 34 | 4 | install | PASS | ![install](artifacts/evidence-api34-shard4/s0-installed.png) |
+| 34 | 4 | three-relaunches | PASS | ![three-relaunches](artifacts/evidence-api34-shard4/s4-relaunch3.png) |
+| 34 | 4 | no-crash-stability | PASS | ![no-crash-stability](artifacts/evidence-api34-shard4/s4-relaunch3.png) |
+| 34 | 4 | no-anr | PASS | ![no-anr](artifacts/evidence-api34-shard4/s4-relaunch3.png) |
+| 35 | 1 | install | PASS | ![install](artifacts/evidence-api35-shard1/s0-installed.png) |
+| 35 | 1 | cold-launch | PASS | ![cold-launch](artifacts/evidence-api35-shard1/s1-launch.png) |
+| 35 | 1 | no-crash-on-launch | PASS | ![no-crash-on-launch](artifacts/evidence-api35-shard1/s1-launch.png) |
+| 35 | 2 | install | PASS | ![install](artifacts/evidence-api35-shard2/s0-installed.png) |
+| 35 | 2 | ui-tree | PASS | ![ui-tree](artifacts/evidence-api35-shard2/s2-home.png) |
+| 35 | 2 | scroll | PASS | ![scroll](artifacts/evidence-api35-shard2/s2-scrolled.png) |
+| 35 | 2 | no-crash-ui | PASS | ![no-crash-ui](artifacts/evidence-api35-shard2/s2-scrolled.png) |
+| 35 | 3 | install | PASS | ![install](artifacts/evidence-api35-shard3/s0-installed.png) |
+| 35 | 3 | background-resume | PASS | ![background-resume](artifacts/evidence-api35-shard3/s3-resume.png) |
+| 35 | 3 | rotation | PASS | ![rotation](artifacts/evidence-api35-shard3/s3-landscape.png) |
+| 35 | 3 | no-crash-lifecycle | PASS | ![no-crash-lifecycle](artifacts/evidence-api35-shard3/s3-portrait-again.png) |
+| 35 | 4 | install | PASS | ![install](artifacts/evidence-api35-shard4/s0-installed.png) |
+| 35 | 4 | three-relaunches | PASS | ![three-relaunches](artifacts/evidence-api35-shard4/s4-relaunch3.png) |
+| 35 | 4 | no-crash-stability | PASS | ![no-crash-stability](artifacts/evidence-api35-shard4/s4-relaunch3.png) |
+| 35 | 4 | no-anr | PASS | ![no-anr](artifacts/evidence-api35-shard4/s4-relaunch3.png) |
+| 36 | 1 | install | PASS | ![install](artifacts/evidence-api36-shard1/s0-installed.png) |
+| 36 | 1 | cold-launch | PASS | ![cold-launch](artifacts/evidence-api36-shard1/s1-launch.png) |
+| 36 | 1 | no-crash-on-launch | PASS | ![no-crash-on-launch](artifacts/evidence-api36-shard1/s1-launch.png) |
+| 36 | 2 | install | PASS | ![install](artifacts/evidence-api36-shard2/s0-installed.png) |
+| 36 | 2 | ui-tree | PASS | ![ui-tree](artifacts/evidence-api36-shard2/s2-home.png) |
+| 36 | 2 | scroll | PASS | ![scroll](artifacts/evidence-api36-shard2/s2-scrolled.png) |
+| 36 | 2 | no-crash-ui | PASS | ![no-crash-ui](artifacts/evidence-api36-shard2/s2-scrolled.png) |
+| 36 | 3 | install | PASS | ![install](artifacts/evidence-api36-shard3/s0-installed.png) |
+| 36 | 3 | background-resume | PASS | ![background-resume](artifacts/evidence-api36-shard3/s3-resume.png) |
+| 36 | 3 | rotation | PASS | ![rotation](artifacts/evidence-api36-shard3/s3-landscape.png) |
+| 36 | 3 | no-crash-lifecycle | PASS | ![no-crash-lifecycle](artifacts/evidence-api36-shard3/s3-portrait-again.png) |
+| 36 | 4 | install | PASS | ![install](artifacts/evidence-api36-shard4/s0-installed.png) |
+| 36 | 4 | three-relaunches | PASS | ![three-relaunches](artifacts/evidence-api36-shard4/s4-relaunch3.png) |
+| 36 | 4 | no-crash-stability | PASS | ![no-crash-stability](artifacts/evidence-api36-shard4/s4-relaunch3.png) |
+| 36 | 4 | no-anr | PASS | ![no-anr](artifacts/evidence-api36-shard4/s4-relaunch3.png) |
+
+Screenshots and logs are committed under `reports/run-52032950410/artifacts/`.
