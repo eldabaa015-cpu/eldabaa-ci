@@ -1,0 +1,18 @@
+12-27 16:16:42.312   522  2005 W ActivityTaskManager: callingPackage for (uid=2000, pid=6222) has no WPC
+12-27 16:16:42.340   522  2005 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 16:16:43.629   522   541 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity for user 0: +1s312ms
+12-27 16:16:47.703  6320  6320 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:16:47.708  6320  6320 I AndroidRuntime: Using default boot image
+12-27 16:16:47.708  6320  6320 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:16:47.857  6320  6320 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:16:48.897  6320  6320 D AndroidRuntime: Shutting down VM
+12-27 16:16:56.281  6378  6378 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:16:56.284  6378  6378 I AndroidRuntime: Using default boot image
+12-27 16:16:56.284  6378  6378 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:16:56.388  6378  6378 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:16:57.447  6378  6378 D AndroidRuntime: Shutting down VM
+12-27 16:17:03.452  6401  6401 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:17:03.456  6401  6401 I AndroidRuntime: Using default boot image
+12-27 16:17:03.456  6401  6401 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:17:03.531  6401  6401 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:17:04.553  6401  6401 D AndroidRuntime: Shutting down VM

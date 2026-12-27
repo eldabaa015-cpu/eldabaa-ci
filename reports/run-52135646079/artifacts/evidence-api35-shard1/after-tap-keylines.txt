@@ -1,0 +1,20 @@
+12-27 16:16:35.315   554   581 W ActivityTaskManager: Unable to send transaction to client proc com.eldabaa.oproom: no app thread
+12-27 16:16:35.359   554  1662 W ActivityTaskManager: callingPackage for (uid=2000, pid=4342) has no WPC
+12-27 16:16:35.472   554  1662 I ActivityTaskManager: Add Task{43cab84 #9 type=standard A=10209:com.eldabaa.oproom} to hidden list because adding Task{ca6180f #10 type=standard A=10209:com.eldabaa.oproom}
+12-27 16:16:35.516   554  1662 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 16:16:38.096   554   577 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity for user 0: +2s740ms
+12-27 16:16:42.210  4447  4447 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:16:42.216  4447  4447 I AndroidRuntime: Using default boot image
+12-27 16:16:42.216  4447  4447 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:16:42.413  4447  4447 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:16:43.500  4447  4447 D AndroidRuntime: Shutting down VM
+12-27 16:16:53.824  4533  4533 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:16:53.830  4533  4533 I AndroidRuntime: Using default boot image
+12-27 16:16:53.830  4533  4533 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:16:53.946  4533  4533 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:16:54.978  4533  4533 D AndroidRuntime: Shutting down VM
+12-27 16:17:00.984  4597  4597 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:17:00.989  4597  4597 I AndroidRuntime: Using default boot image
+12-27 16:17:00.989  4597  4597 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:17:01.101  4597  4597 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:17:02.145  4597  4597 D AndroidRuntime: Shutting down VM
