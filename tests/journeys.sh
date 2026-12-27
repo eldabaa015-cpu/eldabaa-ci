@@ -44,7 +44,8 @@ fi
 log "installing APK"
 adb install -r -g app.apk > "$OUT/install.log" 2>&1
 if grep -q "Success" "$OUT/install.log"; then
-  record "install" PASS "adb install -r -g: Success" ""
+  shot "s0-installed"
+  record "install" PASS "adb install -r -g: Success" "$OUT/s0-installed.png"
 else
   record "install" FAIL "$(tail -3 "$OUT/install.log" | tr '\n' ' ')" ""
   { echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
