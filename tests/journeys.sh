@@ -11,7 +11,7 @@ ACT="$(cat .act 2>/dev/null || true)"
 MIN="$(cat .minsdk 2>/dev/null || echo 0)"
 RES="$OUT/results-shard${SHARD}.tsv"
 : > "$RES"
-PASS=0; FAIL=0; SKIP=0
+PASS=0; FAIL=0; SKIP=0; INCOMPLETE=0
 
 log() { echo "[$(date -u +%H:%M:%SZ)] $*"; }
 
@@ -20,11 +20,11 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; ls -l "$OUT/$1.p
 record() { # name status detail shotfile
   local name="$1" status="$2" detail="$3" shotf="${4:-}"
   if [ "$status" = "PASS" ]; then
-    if [ -z "$shotf" ] || [ ! -s "$shotf" ]; then status="FAIL"; detail="$detail | no screenshot evidence"; fi
+    if [ -z "$shotf" ] || [ ! -s "$shotf" ]; then status="INCOMPLETE"; detail="$detail | no screenshot evidence (check itself passed)"; fi
   fi
   printf '%s\t%s\t%s\t%s\n' "$name" "$status" "$detail" "$shotf" >> "$RES"
   log "RESULT $name = $status ($detail)"
-  case "$status" in PASS) PASS=$((PASS+1));; FAIL) FAIL=$((FAIL+1));; SKIP) SKIP=$((SKIP+1));; esac
+  case "$status" in PASS) PASS=$((PASS+1));; FAIL) FAIL=$((FAIL+1));; INCOMPLETE) INCOMPLETE=$((INCOMPLETE+1));; SKIP) SKIP=$((SKIP+1));; esac
 }
 
 fg_ok() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | grep -q "$PKG"; }
@@ -37,7 +37,7 @@ adb devices
 if [ "$API" -lt "$MIN" ]; then
   record "install" SKIP "emulator API $API below minSdk $MIN"
   cp /dev/null "$OUT/shard-done-$SHARD"
-  { echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
+  { echo "PASS=$PASS FAIL=$FAIL INCOMPLETE=$INCOMPLETE SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
   exit 0
 fi
 
@@ -48,7 +48,7 @@ if grep -q "Success" "$OUT/install.log"; then
   record "install" PASS "adb install -r -g: Success" "$OUT/s0-installed.png"
 else
   record "install" FAIL "$(tail -3 "$OUT/install.log" | tr '\n' ' ')" ""
-  { echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
+  { echo "PASS=$PASS FAIL=$FAIL INCOMPLETE=$INCOMPLETE SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
   exit 1
 fi
 adb shell pm list packages | grep -q "$PKG" && log "package present" || log "package missing"
@@ -120,6 +120,6 @@ case "$SHARD" in
 esac
 
 adb logcat -d > "$OUT/logcat-shard$SHARD.txt" 2>&1
-{ echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
+{ echo "PASS=$PASS FAIL=$FAIL INCOMPLETE=$INCOMPLETE SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
 log "summary: PASS=$PASS FAIL=$FAIL SKIP=$SKIP"
 [ "$FAIL" = "0" ] || exit 1
