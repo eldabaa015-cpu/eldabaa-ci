@@ -1,0 +1,4 @@
+install	PASS	adb install -r -g: Success	evidence/s0-installed.png
+background-resume	PASS	app resumed in foreground	evidence/s3-resume.png
+rotation	PASS	rotated landscape and back, app alive	evidence/s3-landscape.png
+no-crash-lifecycle	PASS	no crash entries	evidence/s3-portrait-again.png

@@ -1,0 +1,3 @@
+BEFORE: |||||http://10.0.2.2:9/company?k=test|حفظ وفتح|اللينك بيتخزن على التليفون بس.|آخر لينك اتكتب في الخانة:|— لسه مفيش|||
+
+AFTER:  ||||||||Webpage not available|x+AAAAAElFTkSuQmCC|Webpage not available|The webpage at http://10.0.2.2:9/company?k=test could not be loaded because:|net::ERR_UNSAFE_PORT||⚠|اللوحة مش بترد|السيرفر مش راد دلوقتي. جرّب تاني بعد شوية.|إعادة المحاولة|⚙|||

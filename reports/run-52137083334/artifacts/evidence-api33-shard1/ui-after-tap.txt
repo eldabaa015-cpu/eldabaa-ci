@@ -1,0 +1,3 @@
+BEFORE: ||||||Pixel Launcher isn't responding||||Close app|Wait|
+
+AFTER:  ||||||Pixel Launcher isn't responding||||Close app|Wait|
