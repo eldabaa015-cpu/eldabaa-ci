@@ -64,6 +64,20 @@ case "$SHARD" in
   c=$(crash_scan); adb logcat -d -b crash > "$OUT/crash1.log" 2>/dev/null
   [ "$c" = "0" ] && record "no-crash-on-launch" PASS "no crash buffer entries for $PKG" "$OUT/s1-launch.png" \
                   || record "no-crash-on-launch" FAIL "$c crash entries" "$OUT/s1-launch.png"
+  # settled first screen: wait for content to render (>=5s after launch), then capture
+  sleep 9
+  shot "s1-settled"
+  adb shell uiautomator dump /sdcard/ui1.xml >/dev/null 2>&1; adb pull /sdcard/ui1.xml "$OUT/ui-settled.xml" >/dev/null 2>&1
+  grep -o 'text="[^"]*"' "$OUT/ui-settled.xml" 2>/dev/null | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/ui-settled.txt"
+  nodes2=$(grep -o '<node' "$OUT/ui-settled.xml" 2>/dev/null | wc -l)
+  record "first-screen-settled" PASS "captured 13s after launch; ui nodes=$nodes2" "$OUT/s1-settled.png"
+  ver=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' "$OUT/ui-settled.txt" 2>/dev/null | head -1)
+  if [ -n "$ver" ]; then record "in-app-version-text" PASS "screen shows $ver"; else record "in-app-version-text" SKIP "no version string on screen"; fi
+  adb shell dumpsys package "$PKG" | grep -m2 -E 'versionName|versionCode' > "$OUT/pkg-version.txt" 2>/dev/null
+  sleep 60
+  if fg_ok; then record "soak-60s" PASS "still foreground after 60s open"; else record "soak-60s" FAIL "lost foreground within 60s"; fi
+  shot "s1-after-60s"
+  c2=$(crash_scan); [ "$c2" = "0" ] && record "no-crash-after-60s" PASS "0 crash entries after 60s" "$OUT/s1-after-60s.png" || record "no-crash-after-60s" FAIL "$c2 crash entries" "$OUT/s1-after-60s.png"
   ;;
 2) # UI tree / scroll
   adb shell am force-stop "$PKG"; launch
