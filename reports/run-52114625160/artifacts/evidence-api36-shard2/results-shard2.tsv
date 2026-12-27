@@ -1,0 +1,4 @@
+install	PASS	adb install -r -g: Success	evidence/s0-installed.png
+ui-tree	PASS	nodes=5 clickable=1	evidence/s2-home.png
+scroll	PASS	swipe gesture sent, UI still drawn	evidence/s2-scrolled.png
+no-crash-ui	PASS	no crash entries	evidence/s2-scrolled.png
