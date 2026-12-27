@@ -1,0 +1,9 @@
+install	PASS	adb install -r -g: Success	evidence/s0-installed.png
+cold-launch	PASS	TotalTime: 2719	evidence/s1-launch.png
+no-crash-on-launch	PASS	no crash buffer entries for com.eldabaa.oproom	evidence/s1-launch.png
+foreground-after-30s	PASS	app in foreground 30 s after launch	evidence/s1-diag-30s.png
+first-screen-settled	PASS	captured 13s after launch; ui nodes=12	evidence/s1-settled.png
+in-app-version-text	SKIP	no version string on screen	
+soak-60s	INCOMPLETE	still foreground after 60s open | no screenshot evidence (check itself passed)	
+no-crash-after-60s	PASS	0 crash entries after 60s	evidence/s1-after-60s.png
+foreground-after-tap	PASS	app in foreground 30 s after the tap; screen=screen-changed; START u0=1 external=0; FATAL=0	evidence/s1-tap-after-30s.png

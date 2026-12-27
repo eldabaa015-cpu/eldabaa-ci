@@ -1,0 +1,24 @@
+12-27 16:04:40.636   461   812 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-27 16:04:42.301   461   506 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity: +1s628ms
+12-27 16:04:46.418  6672  6672 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:04:46.435  6672  6672 I AndroidRuntime: Using default boot image
+12-27 16:04:46.435  6672  6672 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:04:46.623  6672  6672 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:04:47.683  6672  6672 D AndroidRuntime: Shutting down VM
+12-27 16:04:50.929  6777  6777 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 16:04:51.444  6812  6812 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 16:04:51.870  6840  6840 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 16:04:52.100  6857  6857 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 16:04:52.338  6875  6875 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 16:04:57.453  6926  6926 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:04:57.471  6926  6926 I AndroidRuntime: Using default boot image
+12-27 16:04:57.471  6926  6926 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:04:57.723  6926  6926 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:04:58.861  6926  6926 D AndroidRuntime: Shutting down VM
+12-27 16:05:01.989  7046  7046 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 16:05:02.081  7067  7067 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 16:05:04.950  7095  7095 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 16:05:04.964  7095  7095 I AndroidRuntime: Using default boot image
+12-27 16:05:04.964  7095  7095 I AndroidRuntime: Leaving lock profiling enabled
+12-27 16:05:05.174  7095  7095 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 16:05:06.293  7095  7095 D AndroidRuntime: Shutting down VM
