@@ -1,0 +1,7 @@
+install	PASS	adb install -r -g: Success	evidence/s0-installed.png
+cold-launch	PASS	TotalTime: 2253	evidence/s1-launch.png
+no-crash-on-launch	PASS	no crash buffer entries for com.eldabaa.cashier	evidence/s1-launch.png
+first-screen-settled	PASS	captured 13s after launch; ui nodes=45	evidence/s1-settled.png
+in-app-version-text	SKIP	no version string on screen	
+soak-60s	FAIL	still foreground after 60s open | no screenshot evidence	
+no-crash-after-60s	PASS	0 crash entries after 60s	evidence/s1-after-60s.png

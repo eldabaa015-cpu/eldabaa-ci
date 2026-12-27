@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.eldabaa.cashier/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.eldabaa.cashier/.MainActivity
+TotalTime: 5530
+WaitTime: 5550
+Complete
