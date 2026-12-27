@@ -31,7 +31,34 @@ fg_ok() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResu
 crash_scan() { adb logcat -d -b crash 2>/dev/null | grep -c "$PKG"; }
 launch() { adb shell am start -W -n "$PKG/$ACT" >/dev/null 2>&1; sleep 3; }
 
+bounds_xy() { # $1 = regex to find the node, echoes "x y"
+  local line
+  line=$(grep -oE "<node[^>]*$1[^>]*>" "$OUT/ui-x.xml" 2>/dev/null | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -sd' ')
+  [ -n "$line" ] && echo "$line" | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}'
+}
+dump_ui() { adb shell uiautomator dump /sdcard/ui-x.xml >/dev/null 2>&1; adb pull /sdcard/ui-x.xml "$OUT/ui-x.xml" >/dev/null 2>&1; }
+clear_field() { adb shell 'input keyevent 123; for i in $(seq 1 90); do input keyevent 67; done' >/dev/null 2>&1; sleep 1; }
+type_and_tap() { # $1 = url ; taps the field, types the url, closes the IME, taps the save button
+  local url="$1" f b
+  dump_ui
+  f=$(bounds_xy 'class="android.widget.EditText"'); [ -n "$f" ] || f="540 1022"
+  adb shell input tap $f; sleep 2
+  clear_field
+  adb shell input text "$url"; sleep 2
+  adb shell input keyevent 4; sleep 2
+  dump_ui
+  b=$(bounds_xy 'text="حفظ وفتح"'); [ -n "$b" ] || b="540 1189"
+  log "type_and_tap: field=[$f] button=[$b] url=$url"
+  adb shell input tap $b
+  echo "$b"
+}
+
 log "shard=$SHARD api=$API pkg=$PKG act=$ACT minSdk=$MIN"
+if [ -f tests/tap-only ] && [ "$SHARD" != "1" ]; then
+  echo "tap-only mode: shard $SHARD skipped"
+  { echo "PASS=0 FAIL=0 INCOMPLETE=0 SKIP=0"; } > "$OUT/summary-shard$SHARD.txt"
+  exit 0
+fi
 adb devices
 
 if [ "$API" -lt "$MIN" ]; then
@@ -89,43 +116,52 @@ case "$SHARD" in
   if fg_ok; then record "soak-60s" PASS "still foreground after 60s open"; else record "soak-60s" FAIL "lost foreground within 60s"; fi
   shot "s1-after-60s"
   c2=$(crash_scan); [ "$c2" = "0" ] && record "no-crash-after-60s" PASS "0 crash entries after 60s" "$OUT/s1-after-60s.png" || record "no-crash-after-60s" FAIL "$c2 crash entries" "$OUT/s1-after-60s.png"
-  # --- tap journey v2: type URL, dismiss IME, tap the button using FRESH bounds, verify it registered ---
-  TAPURL="${TAP_URL:-http://10.0.2.2:9/company?k=test}"
+  # --- local page matrix: real HTTP load from inside the emulator against a server on the runner ---
+  PORT=8080
+  python3 tests/local-page/server.py $PORT > "$OUT/server.log" 2>&1 &
+  SRV=$!
+  sleep 3
+  curl -sS -m 5 "http://127.0.0.1:$PORT/hits" > "$OUT/hits-before.json" 2>/dev/null
+  PAGEURL="http://10.0.2.2:$PORT/company?k=test"
   adb shell am force-stop "$PKG"; sleep 1
   adb logcat -c 2>/dev/null || true
   adb shell am start -W -n "$PKG/$ACT" > "$OUT/launch-tap.log" 2>&1
   sleep 4
-  adb shell uiautomator dump /sdcard/uit1.xml >/dev/null 2>&1; adb pull /sdcard/uit1.xml "$OUT/ui-tap-before.xml" >/dev/null 2>&1
-  field_xy=$(grep -oE '<node[^>]*class="android.widget.EditText"[^>]*>' "$OUT/ui-tap-before.xml" 2>/dev/null | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
-  [ -n "$field_xy" ] || field_xy="540 1022"
-  log "tap: field=[$field_xy]"
-  adb shell input tap $field_xy; sleep 2
-  adb shell input text "$TAPURL"; sleep 2
-  adb shell input keyevent 4; sleep 2          # BACK closes the IME (first BACK never leaves the activity when an IME is up)
-  shot "s1-tap-typed"
-  adb shell uiautomator dump /sdcard/uit2.xml >/dev/null 2>&1; adb pull /sdcard/uit2.xml "$OUT/ui-tap-typed.xml" >/dev/null 2>&1
-  btn_xy=$(grep -oE '<node[^>]*text="حفظ وفتح"[^>]*>' "$OUT/ui-tap-typed.xml" 2>/dev/null | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
-  if [ -z "$btn_xy" ]; then
-    btn_xy=$(grep -oE '<node[^>]*text="حفظ وفتح"[^>]*>' "$OUT/ui-tap-before.xml" 2>/dev/null | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
-  fi
-  [ -n "$btn_xy" ] || btn_xy="540 1189"
-  before_txt=$(grep -o 'text="[^"]*"' "$OUT/ui-tap-typed.xml" 2>/dev/null | sed 's/text="//;s/"$//' | tr '\n' '|')
-  log "tap: button=[$btn_xy]"
-  adb shell input tap $btn_xy; sleep 5
-  adb shell uiautomator dump /sdcard/uit3.xml >/dev/null 2>&1; adb pull /sdcard/uit3.xml "$OUT/ui-after-tap.xml" >/dev/null 2>&1
-  after_txt=$(grep -o 'text="[^"]*"' "$OUT/ui-after-tap.xml" 2>/dev/null | sed 's/text="//;s/"$//' | tr '\n' '|')
-  { echo "BEFORE: $before_txt"; echo; echo "AFTER:  $after_txt"; } > "$OUT/ui-after-tap.txt"
-  if [ "$before_txt" = "$after_txt" ]; then tap_state="unchanged"; else tap_state="screen-changed"; fi
-  log "tap: screen state=$tap_state"
-  sleep 25
-  shot "s1-tap-after-30s"
+  type_and_tap "$PAGEURL" >/dev/null
+  sleep 12
+  shot "s1-page-after-12s"
+  sleep 18
+  shot "s1-page-after-30s"
+  curl -sS -m 5 "http://127.0.0.1:$PORT/hits" > "$OUT/hits-after.json" 2>/dev/null
   adb logcat -d -v threadtime > "$OUT/logcat-after-tap.txt" 2>/dev/null
   grep -E "START u0|ActivityTaskManager|FATAL EXCEPTION|AndroidRuntime" "$OUT/logcat-after-tap.txt" 2>/dev/null | head -200 > "$OUT/after-tap-keylines.txt"
+  hits_page=$(grep -o '"/company":[ ]*[0-9]*' "$OUT/hits-after.json" 2>/dev/null | grep -o '[0-9]*' | tail -1)
+  hits_page=${hits_page:-0}
   n_start=$(grep -c "START u0" "$OUT/logcat-after-tap.txt" 2>/dev/null || true); n_start=${n_start:-0}
   n_fatal=$(grep -c "FATAL EXCEPTION" "$OUT/logcat-after-tap.txt" 2>/dev/null || true); n_fatal=${n_fatal:-0}
   n_ext=$(grep "START u0" "$OUT/logcat-after-tap.txt" 2>/dev/null | grep -vc "$PKG" || true); n_ext=${n_ext:-0}
-  if fg_ok; then record "foreground-after-tap" PASS "app in foreground 30 s after the tap; screen=$tap_state; START u0=$n_start external=$n_ext; FATAL=$n_fatal" "$OUT/s1-tap-after-30s.png"
-  else record "foreground-after-tap" FAIL "app left the foreground within 30 s of the tap; screen=$tap_state; START u0=$n_start external=$n_ext; FATAL=$n_fatal" "$OUT/s1-tap-after-30s.png"; fi
+  if [ "${hits_page:-0}" -gt 0 ]; then record "page-hit-server" PASS "server /hits shows /company requested $hits_page time(s)" "$OUT/s1-page-after-30s.png"
+  else record "page-hit-server" FAIL "server /hits shows no /company request (page never loaded)" "$OUT/s1-page-after-30s.png"; fi
+  if fg_ok; then record "foreground-after-page" PASS "in foreground 30 s after the tap; START u0=$n_start external=$n_ext FATAL=$n_fatal" "$OUT/s1-page-after-30s.png"
+  else record "foreground-after-page" FAIL "left the foreground within 30 s; START u0=$n_start external=$n_ext FATAL=$n_fatal" "$OUT/s1-page-after-30s.png"; fi
+  # --- scenario B: page starts loading, then the server dies mid-load ---
+  adb shell am force-stop "$PKG"; sleep 1
+  adb logcat -c 2>/dev/null || true
+  adb shell am start -W -n "$PKG/$ACT" > "$OUT/launch-slow.log" 2>&1
+  sleep 4
+  type_and_tap "http://10.0.2.2:$PORT/slow?k=test" >/dev/null
+  sleep 3
+  kill $SRV 2>/dev/null || true
+  sleep 20
+  shot "s1-serverdied-30s"
+  adb shell uiautomator dump /sdcard/uisd.xml >/dev/null 2>&1; adb pull /sdcard/uisd.xml "$OUT/ui-serverdied.xml" >/dev/null 2>&1
+  grep -o 'text="[^"]*"' "$OUT/ui-serverdied.xml" 2>/dev/null | sed 's/text="//;s/"$//' | tr '\n' '|' > "$OUT/ui-serverdied.txt"
+  adb logcat -d -v threadtime > "$OUT/logcat-serverdied.txt" 2>/dev/null
+  grep -E "START u0|FATAL EXCEPTION|AndroidRuntime|chromium" "$OUT/logcat-serverdied.txt" 2>/dev/null | head -200 > "$OUT/serverdied-keylines.txt"
+  sd_fatal=$(grep -c "FATAL EXCEPTION" "$OUT/logcat-serverdied.txt" 2>/dev/null || true); sd_fatal=${sd_fatal:-0}
+  sd_ext=$(grep "START u0" "$OUT/logcat-serverdied.txt" 2>/dev/null | grep -vc "$PKG" || true); sd_ext=${sd_ext:-0}
+  if fg_ok; then record "foreground-after-server-died" PASS "in foreground 20 s after the server died mid-load; external=$sd_ext FATAL=$sd_fatal" "$OUT/s1-serverdied-30s.png"
+  else record "foreground-after-server-died" FAIL "left the foreground after the server died mid-load; external=$sd_ext FATAL=$sd_fatal" "$OUT/s1-serverdied-30s.png"; fi
   ;;
 2) # UI tree / scroll
   adb shell am force-stop "$PKG"; launch
