@@ -1,0 +1,22 @@
+12-27 18:55:29.200   484  1741 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-27 18:55:29.957   484   519 I ActivityManager: Start proc 7826:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 18:55:29.990  7826  7826 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 18:55:30.007  7798  7837 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.eldabaa.oproom/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 18:55:30.007  7798  7837 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 18:55:30.007  7798  7846 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.eldabaa.oproom/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 18:55:30.007  7798  7846 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 18:55:34.495  7884  7884 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 18:55:34.500  7884  7884 I AndroidRuntime: Using default boot image
+12-27 18:55:34.500  7884  7884 I AndroidRuntime: Leaving lock profiling enabled
+12-27 18:55:34.568  7884  7884 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 18:55:35.600  7884  7884 D AndroidRuntime: Shutting down VM
+12-27 18:55:45.302  8302  8302 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 18:55:45.304  8302  8302 I AndroidRuntime: Using default boot image
+12-27 18:55:45.304  8302  8302 I AndroidRuntime: Leaving lock profiling enabled
+12-27 18:55:45.364  8302  8302 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 18:55:46.383  8302  8302 D AndroidRuntime: Shutting down VM
+12-27 18:56:10.921  8332  8332 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 18:56:10.924  8332  8332 I AndroidRuntime: Using default boot image
+12-27 18:56:10.924  8332  8332 I AndroidRuntime: Leaving lock profiling enabled
+12-27 18:56:10.992  8332  8332 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 18:56:12.016  8332  8332 D AndroidRuntime: Shutting down VM

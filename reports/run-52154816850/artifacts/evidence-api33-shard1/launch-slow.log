@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.eldabaa.oproom/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.eldabaa.oproom/.MainActivity
+TotalTime: 1174
+WaitTime: 1189
+Complete

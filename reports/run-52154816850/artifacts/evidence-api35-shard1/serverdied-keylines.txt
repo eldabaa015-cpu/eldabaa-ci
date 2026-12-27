@@ -1,0 +1,29 @@
+12-27 18:54:57.794   561   890 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 18:54:58.027  5210  5210 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~enFEIjik5NNwbnyjexGWLQ==/com.google.android.webview-sCjx2Ix-CWAIcbHX_KjarA==/WebViewGoogle.apk): ok
+12-27 18:54:58.030  5210  5230 E chromium: [1227/185458.030421:ERROR:variations_seed_loader.cc(37)] Seed missing signature.
+12-27 18:54:58.033  5210  5230 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-27 18:54:58.065   561   582 I ActivityManager: Start proc 5244:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 18:54:58.090  5244  5244 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 18:54:58.138  5244  5262 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-27 18:54:58.140  5244  5262 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-27 18:55:02.424  5290  5290 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 18:55:02.426  5290  5290 I AndroidRuntime: Using default boot image
+12-27 18:55:02.426  5290  5290 I AndroidRuntime: Leaving lock profiling enabled
+12-27 18:55:02.460  5290  5290 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-27 18:55:02.476  5290  5290 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 18:55:03.493  5290  5290 D AndroidRuntime: Shutting down VM
+12-27 18:55:10.864  5210  5210 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (5244) crash detected (code -1).
+12-27 18:55:10.896   561   581 I ActivityManager: Process com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5244) has died: cch+5 CEM 
+12-27 18:55:10.897   561   581 W ActivityManager: Scheduling restart of crashed service com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-27 18:55:12.624  5697  5697 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 18:55:12.626  5697  5697 I AndroidRuntime: Using default boot image
+12-27 18:55:12.626  5697  5697 I AndroidRuntime: Leaving lock profiling enabled
+12-27 18:55:12.661  5697  5697 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-27 18:55:12.677  5697  5697 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 18:55:13.689  5697  5697 D AndroidRuntime: Shutting down VM
+12-27 18:55:38.132  5722  5722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 18:55:38.134  5722  5722 I AndroidRuntime: Using default boot image
+12-27 18:55:38.134  5722  5722 I AndroidRuntime: Leaving lock profiling enabled
+12-27 18:55:38.169  5722  5722 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-27 18:55:38.185  5722  5722 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 18:55:39.199  5722  5722 D AndroidRuntime: Shutting down VM
