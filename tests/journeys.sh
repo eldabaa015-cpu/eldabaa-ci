@@ -64,6 +64,17 @@ case "$SHARD" in
   c=$(crash_scan); adb logcat -d -b crash > "$OUT/crash1.log" 2>/dev/null
   [ "$c" = "0" ] && record "no-crash-on-launch" PASS "no crash buffer entries for $PKG" "$OUT/s1-launch.png" \
                   || record "no-crash-on-launch" FAIL "$c crash entries" "$OUT/s1-launch.png"
+  # --- additive diagnostic block: webview inventory + 30 s window from a fresh launch ---
+  adb shell pm list packages 2>/dev/null | grep -i webview > "$OUT/webview-packages.txt"
+  adb shell dumpsys webviewupdate 2>/dev/null | head -40 > "$OUT/webview-update.txt"
+  adb shell am force-stop "$PKG"; sleep 1
+  adb logcat -c 2>/dev/null || true
+  adb shell am start -W -n "$PKG/$ACT" > "$OUT/launch-diag.log" 2>&1
+  sleep 30
+  shot "s1-diag-30s"
+  adb logcat -d -v threadtime > "$OUT/logcat-30s.txt" 2>/dev/null
+  if fg_ok; then record "foreground-after-30s" PASS "app in foreground 30 s after launch" "$OUT/s1-diag-30s.png"
+  else record "foreground-after-30s" FAIL "app not in foreground 30 s after launch" "$OUT/s1-diag-30s.png"; fi
   # settled first screen: wait for content to render (>=5s after launch), then capture
   sleep 9
   shot "s1-settled"
