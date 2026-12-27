@@ -1,0 +1,237 @@
+name: android-emulator
+
+# Real-device-style test harness: boots Android emulators on GitHub Actions,
+# installs an APK, opens it, and records log + screenshot + pass/fail per check.
+# Public repo: no customer data, no secrets, no personal paths. APK comes from a URL.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: Public URL of the APK to test (empty = built-in demo APK)
+        required: false
+        default: ''
+      apk_sha256:
+        description: Expected SHA-256 of the APK (optional)
+        required: false
+        default: ''
+      label:
+        description: Label for this run (app name + version)
+        required: false
+        default: ''
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/android-emulator.yml'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+env:
+  DEFAULT_APK_URL: https://github.com/appium/android-apidemos/releases/download/v3.1.0/ApiDemos-debug.apk
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      apk_url: ${{ steps.cfg.outputs.apk_url }}
+      label: ${{ steps.cfg.outputs.label }}
+      package: ${{ steps.inspect.outputs.package }}
+      activity: ${{ steps.inspect.outputs.activity }}
+      minsdk: ${{ steps.inspect.outputs.minsdk }}
+      targetsdk: ${{ steps.inspect.outputs.targetsdk }}
+      sha256: ${{ steps.inspect.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve inputs
+        id: cfg
+        run: |
+          url='${{ inputs.apk_url }}'
+          [ -n "$url" ] || url="$DEFAULT_APK_URL"
+          label='${{ inputs.label }}'
+          [ -n "$label" ] || label='demo-apk'
+          echo "apk_url=$url" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+
+      - name: Download APK and read its manifest
+        id: inspect
+        run: |
+          set -euo pipefail
+          curl -fsSL "${{ steps.cfg.outputs.apk_url }}" -o app.apk
+          ls -l app.apk
+          sha=$(sha256sum app.apk | awk '{print $1}')
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n '${{ inputs.apk_sha256 }}' ]; then
+            echo '${{ inputs.apk_sha256 }}  app.apk' | sha256sum -c -
+          fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging app.apk > badging.txt || true
+          head -3 badging.txt || true
+          pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" badging.txt | head -1)
+          act=$(sed -n "s/.*launchable-activity: name='\([^']*\)'.*/\1/p" badging.txt | head -1)
+          min=$(sed -n "s/.*sdkVersion:'\([0-9]*\)'.*/\1/p" badging.txt | head -1)
+          tgt=$(sed -n "s/.*targetSdkVersion:'\([0-9]*\)'.*/\1/p" badging.txt | head -1)
+          echo "package=$pkg" >> "$GITHUB_OUTPUT"
+          echo "activity=$act" >> "$GITHUB_OUTPUT"
+          echo "minsdk=${min:-21}" >> "$GITHUB_OUTPUT"
+          echo "targetsdk=${tgt:-0}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## APK under test"
+            echo "- label: ${{ steps.cfg.outputs.label }}"
+            echo "- url: ${{ steps.cfg.outputs.apk_url }}"
+            echo "- sha256: $sha"
+            echo "- package: $pkg"
+            echo "- launch activity: $act"
+            echo "- minSdk: ${min:-?} · targetSdk: ${tgt:-?}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  emulator:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        api: [ 30, 33, 34, 35, 36 ]
+        shard: [ 1, 2, 3, 4 ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: false
+
+      - name: Hardware acceleration check
+        run: |
+          if [ -e /dev/kvm ]; then echo "KVM present"; else echo "KVM MISSING - emulator will be slow or fail"; fi
+          grep -c -E 'vmx|svm' /proc/cpuinfo || true
+          free -g || true
+
+      - name: Fetch APK and read manifest
+        env:
+          APK_URL: ${{ needs.prepare.outputs.apk_url }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "$APK_URL" -o app.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging app.apk > badging.txt
+          pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" badging.txt | head -1)
+          act=$(sed -n "s/.*launchable-activity: name='\([^']*\)'.*/\1/p" badging.txt | head -1)
+          min=$(sed -n "s/.*sdkVersion:'\([0-9]*\)'.*/\1/p" badging.txt | head -1)
+          tgt=$(sed -n "s/.*targetSdkVersion:'\([0-9]*\)'.*/\1/p" badging.txt | head -1)
+          printf '%s\n' "$pkg" > .pkg
+          printf '%s\n' "$act" > .act
+          printf '%s\n' "${min:-21}" > .minsdk
+          printf '%s\n' "${tgt:-0}" > .targetsdk
+          echo "package=$pkg activity=$act minSdk=$min targetSdk=$tgt"
+          {
+            echo "### API ${{ matrix.api }} · shard ${{ matrix.shard }}"
+            echo "- package: $pkg"
+            echo "- minSdk: ${min:-?} · targetSdk: ${tgt:-?}"
+            if [ "${tgt:-0}" = "${{ matrix.api }}" ]; then
+              echo "- API_MATCHES_TARGETSDK: **yes** (this run is the authoritative one)"
+            else
+              echo "- API_MATCHES_TARGETSDK: no"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run shard on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim -camera-back none
+          script: bash tests/journeys.sh ${{ matrix.shard }} ${{ matrix.api }}
+
+      - name: Record results
+        if: always()
+        run: |
+          {
+            echo "### Results — API ${{ matrix.api }} · shard ${{ matrix.shard }}"
+            echo '```'
+            cat "evidence/results-shard${{ matrix.shard }}.tsv" 2>/dev/null || echo "no results file"
+            echo '```'
+            echo '```'
+            cat "evidence/summary-shard${{ matrix.shard }}.txt" 2>/dev/null || true
+            echo '```'
+            ls -l evidence 2>/dev/null | head -25
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-api${{ matrix.api }}-shard${{ matrix.shard }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  report:
+    needs: [ prepare, emulator ]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all evidence
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Build report
+        run: |
+          set -uo pipefail
+          RUN="${{ github.run_id }}"
+          OUT="reports/run-$RUN"
+          mkdir -p "$OUT"
+          cp -r artifacts "$OUT/artifacts"
+          {
+            echo "# Emulator test run $RUN"
+            echo ""
+            echo "- label: ${{ needs.prepare.outputs.label }}"
+            echo "- apk: ${{ needs.prepare.outputs.apk_url }}"
+            echo "- sha256: ${{ needs.prepare.outputs.sha256 }}"
+            echo "- package: ${{ needs.prepare.outputs.package }}"
+            echo "- minSdk: ${{ needs.prepare.outputs.minsdk }} · targetSdk: ${{ needs.prepare.outputs.targetsdk }}"
+            echo "- matrix: api [30,33,34,35,36] x shard [1,2,3,4] = 20 jobs"
+            echo ""
+            echo "| api | shard | check | result | evidence |"
+            echo "|-----|-------|-------|--------|----------|"
+            find "$OUT/artifacts" -name 'results-shard*.tsv' | sort | while read -r f; do
+              d=$(dirname "$f")
+              api=$(echo "$d" | sed -n 's/.*evidence-api\([0-9]*\)-shard.*/\1/p')
+              shard=$(echo "$d" | sed -n 's/.*-shard\([0-9]*\).*/\1/p')
+              while IFS=$'\t' read -r name status detail shot; do
+                [ -n "${name:-}" ] || continue
+                rel="${shot#$OUT/}"
+                img=""
+                [ -n "${shot:-}" ] && [ -f "$shot" ] && img="![$name]($rel)"
+                echo "| $api | $shard | $name | $status | $img |"
+              done < "$f"
+            done
+            echo ""
+            echo "Screenshots and logs are committed under \`$OUT/artifacts/\`."
+          } > "$OUT/REPORT.md"
+          cat "$OUT/REPORT.md"
+
+      - name: Commit report
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add reports/
+          git commit -m "report: emulator run ${{ github.run_id }}" || echo "nothing to commit"
+          git push
