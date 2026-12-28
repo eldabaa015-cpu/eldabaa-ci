@@ -1,0 +1,27 @@
+12-28 13:18:50.807   522  1777 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 13:18:51.420   522   554 I ActivityManager: Start proc 6943:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 13:18:51.457  6943  6943 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 13:18:56.056  6988  6988 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:18:56.059  6988  6988 I AndroidRuntime: Using default boot image
+12-28 13:18:56.059  6988  6988 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:18:56.167  6988  6988 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 13:18:56.212  6988  6988 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:18:57.232  6988  6988 D AndroidRuntime: Shutting down VM
+12-28 13:19:07.019  7392  7392 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:19:07.023  7392  7392 I AndroidRuntime: Using default boot image
+12-28 13:19:07.023  7392  7392 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:19:07.078  7392  7392 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 13:19:07.106  7392  7392 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:19:08.162  7392  7392 D AndroidRuntime: Shutting down VM
+12-28 13:19:10.104  7412  7412 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:19:10.108  7412  7412 I AndroidRuntime: Using default boot image
+12-28 13:19:10.108  7412  7412 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:19:10.161  7412  7412 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 13:19:10.188  7412  7412 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:19:11.238  7412  7412 D AndroidRuntime: Shutting down VM
+12-28 13:19:35.499  7461  7461 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:19:35.502  7461  7461 I AndroidRuntime: Using default boot image
+12-28 13:19:35.503  7461  7461 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:19:35.551  7461  7461 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 13:19:35.582  7461  7461 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:19:36.613  7461  7461 D AndroidRuntime: Shutting down VM

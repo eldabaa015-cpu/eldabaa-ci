@@ -1,0 +1,23 @@
+12-28 13:19:25.956   482  1556 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 13:19:26.629   482   517 I ActivityManager: Start proc 8529:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 13:19:26.685  8529  8529 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 13:19:31.558  8565  8565 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:19:31.579  8565  8565 I AndroidRuntime: Using default boot image
+12-28 13:19:31.579  8565  8565 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:19:31.760  8565  8565 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:19:32.791  8565  8565 D AndroidRuntime: Shutting down VM
+12-28 13:19:42.601  8970  8970 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:19:42.603  8970  8970 I AndroidRuntime: Using default boot image
+12-28 13:19:42.603  8970  8970 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:19:42.685  8970  8970 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:19:43.703  8970  8970 D AndroidRuntime: Shutting down VM
+12-28 13:19:45.583  8987  8987 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:19:45.585  8987  8987 I AndroidRuntime: Using default boot image
+12-28 13:19:45.585  8987  8987 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:19:45.662  8987  8987 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:19:46.675  8987  8987 D AndroidRuntime: Shutting down VM
+12-28 13:20:10.854  9041  9041 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:20:10.858  9041  9041 I AndroidRuntime: Using default boot image
+12-28 13:20:10.858  9041  9041 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:20:10.953  9041  9041 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:20:12.000  9041  9041 D AndroidRuntime: Shutting down VM
