@@ -1,0 +1,4 @@
+serving on 0.0.0.0:8080  page=309579 bytes
+02:54:01 127.0.0.1 "GET /company?k=test HTTP/1.1" 200 -
+02:54:02 127.0.0.1 "GET /favicon.ico HTTP/1.1" 200 -
+02:54:15 127.0.0.1 "GET /hits HTTP/1.1" 200 -

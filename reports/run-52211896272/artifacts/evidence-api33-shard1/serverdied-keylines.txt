@@ -1,0 +1,20 @@
+12-28 02:52:53.732   482  1925 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 02:52:54.315   482   516 I ActivityManager: Start proc 7961:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 02:52:54.371  7932  7982 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 02:52:54.372  7932  7981 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 02:52:54.453  7961  7961 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 02:52:58.974  8010  8010 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:52:58.979  8010  8010 I AndroidRuntime: Using default boot image
+12-28 02:52:58.979  8010  8010 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:52:59.056  8010  8010 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:53:00.073  8010  8010 D AndroidRuntime: Shutting down VM
+12-28 02:53:09.498  8417  8417 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:53:09.500  8417  8417 I AndroidRuntime: Using default boot image
+12-28 02:53:09.500  8417  8417 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:53:09.562  8417  8417 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:53:10.579  8417  8417 D AndroidRuntime: Shutting down VM
+12-28 02:53:34.701  8465  8465 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:53:34.704  8465  8465 I AndroidRuntime: Using default boot image
+12-28 02:53:34.704  8465  8465 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:53:34.772  8465  8465 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:53:35.797  8465  8465 D AndroidRuntime: Shutting down VM
