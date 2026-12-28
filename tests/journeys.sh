@@ -38,17 +38,29 @@ bounds_xy() { # $1 = regex to find the node, echoes "x y"
 }
 dump_ui() { adb shell uiautomator dump /sdcard/ui-x.xml >/dev/null 2>&1; adb pull /sdcard/ui-x.xml "$OUT/ui-x.xml" >/dev/null 2>&1; }
 clear_field() { adb shell 'input keyevent 123; for i in $(seq 1 90); do input keyevent 67; done' >/dev/null 2>&1; sleep 1; }
-type_and_tap() { # $1 = url ; taps the field, types the url, closes the IME, taps the save button
-  local url="$1" f b
+type_and_tap() { # $1 = url ; robust: verify focus, verify the text landed, then tap the button
+  local url="$1" f b txt i
   dump_ui
   f=$(bounds_xy 'class="android.widget.EditText"'); [ -n "$f" ] || f="540 1022"
-  adb shell input tap $f; sleep 2
-  clear_field
-  adb shell input text "$url"; sleep 2
+  log "type_and_tap: field=[$f] url=$url"
+  for i in 1 2 3; do
+    adb shell input tap $f; sleep 2
+    clear_field
+    adb shell input text "$url"; sleep 3
+    dump_ui
+    txt=$(grep -oE '<node[^>]*class="android.widget.EditText"[^>]*>' "$OUT/ui-x.xml" 2>/dev/null | head -1 | grep -oE 'text="[^"]*"' | head -1)
+    case "$txt" in *10.0.2.2*) log "type_and_tap: text landed on try $i"; break;; esac
+    log "type_and_tap: text NOT landed on try $i (field=$txt)"
+    f=$(bounds_xy 'class="android.widget.EditText"'); [ -n "$f" ] || f="540 1022"
+  done
   adb shell input keyevent 4; sleep 2
   dump_ui
-  b=$(bounds_xy 'text="حفظ وفتح"'); [ -n "$b" ] || b="540 1189"
-  log "type_and_tap: field=[$f] button=[$b] url=$url"
+  b=$(bounds_xy 'text="حفظ وفتح"')
+  if [ -z "$b" ]; then
+    b=$(grep -oE '<node[^>]*class="android.widget.Button"[^>]*>' "$OUT/ui-x.xml" 2>/dev/null | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
+  fi
+  [ -n "$b" ] || b="540 1189"
+  log "type_and_tap: button=[$b]"
   adb shell input tap $b
   echo "$b"
 }
