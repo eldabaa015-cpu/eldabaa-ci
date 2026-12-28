@@ -1,0 +1,17 @@
+12-28 00:47:15.181   521  2319 W ActivityTaskManager: callingPackage for (uid=2000, pid=6282) has no WPC
+12-28 00:47:15.189   521  2319 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 00:47:16.260   521   540 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity for user 0: +1s77ms
+12-28 00:47:20.324  6369  6369 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:47:20.327  6369  6369 I AndroidRuntime: Using default boot image
+12-28 00:47:20.327  6369  6369 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:47:20.391  6369  6369 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:47:21.420  6369  6369 D AndroidRuntime: Shutting down VM
+12-28 00:47:30.334  6783  6783 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:47:30.338  6783  6783 I AndroidRuntime: Using default boot image
+12-28 00:47:30.338  6783  6783 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:47:30.415  6783  6783 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:47:31.429  6783  6783 D AndroidRuntime: Shutting down VM
+12-28 00:47:32.440   521   541 W ActivityTaskManager:   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-28 00:47:32.440   521   541 W ActivityTaskManager:   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-28 00:47:33.410   521   898 E ActivityTaskManager: setVisibility=true while transition is not collecting or finishing ActivityRecord{47fce50 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.ActivityTaskSupervisor.realStartActivityLocked:839 com.android.server.wm.ActivityTaskSupervisor.startSpecificActivity:1064 com.android.server.wm.RecentsAnimation.preloadRecentsActivity:148 com.android.server.wm.ActivityTaskManagerService.startRecentsActivity:1771 android.app.IActivityTaskManager$Stub.onTransact:1207 com.android.server.wm.ActivityTaskManagerService.onTransact:5511 android.os.Binder.execTransactInternal:1339 
+12-28 00:47:35.138   521   543 E ActivityTaskManager: setVisibility=false while transition is not collecting or finishing ActivityRecord{47fce50 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.ActivityRecord.makeInvisible:6077 com.android.server.wm.EnsureActivitiesVisibleHelper.setActivityVisibilityState:226 com.android.server.wm.EnsureActivitiesVisibleHelper.process:144 com.android.server.wm.TaskFragment.updateActivityVisibilities:1157 com.android.server.wm.Task.lambda$ensureActivitiesVisible$20:4878 com.android.server.wm.Task.$r8$lambda$glAS06h6u0gde7lZWW7SuxTbP1w:0 com.android.server.wm.Task$$ExternalSyntheticLambda16.accept:0 

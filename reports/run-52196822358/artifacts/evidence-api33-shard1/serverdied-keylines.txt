@@ -1,0 +1,19 @@
+12-28 00:49:14.660   480   556 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 00:49:15.185   480  2271 I ActivityManager: Start proc 7484:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 00:49:15.200  7484  7484 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 00:49:15.223  7451  7482 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 00:49:19.883  7522  7522 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:49:19.888  7522  7522 I AndroidRuntime: Using default boot image
+12-28 00:49:19.888  7522  7522 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:49:19.965  7522  7522 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:49:20.998  7522  7522 D AndroidRuntime: Shutting down VM
+12-28 00:49:31.645  7931  7931 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:49:31.647  7931  7931 I AndroidRuntime: Using default boot image
+12-28 00:49:31.647  7931  7931 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:49:31.714  7931  7931 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:49:32.726  7931  7931 D AndroidRuntime: Shutting down VM
+12-28 00:49:56.826  7981  7981 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:49:56.829  7981  7981 I AndroidRuntime: Using default boot image
+12-28 00:49:56.829  7981  7981 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:49:56.904  7981  7981 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:49:57.934  7981  7981 D AndroidRuntime: Shutting down VM
