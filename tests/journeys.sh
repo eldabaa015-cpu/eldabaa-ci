@@ -53,7 +53,10 @@ type_and_tap() { # $1 = url ; robust: verify focus, verify the text landed, then
     log "type_and_tap: text NOT landed on try $i (field=$txt)"
     f=$(bounds_xy 'class="android.widget.EditText"'); [ -n "$f" ] || f="540 1022"
   done
-  adb shell input keyevent 4; sleep 2
+  # NOTE: deliberately NO back key here. On 1.1.0/1.2.1/1.3.0 the IME is already closed at
+  # this point, so BACK reached the activity and closed the app (proven 28/12 19:08:56.942).
+  # The save button sits above the IME in every build, so tapping with the IME open is safe.
+  sleep 1
   dump_ui
   b=$(bounds_xy 'text="حفظ وفتح"')
   if [ -z "$b" ]; then
