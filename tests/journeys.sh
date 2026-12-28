@@ -113,8 +113,8 @@ case "$SHARD" in
   if [ -n "$ver" ]; then record "in-app-version-text" PASS "screen shows $ver"; else record "in-app-version-text" SKIP "no version string on screen"; fi
   adb shell dumpsys package "$PKG" | grep -m2 -E 'versionName|versionCode' > "$OUT/pkg-version.txt" 2>/dev/null
   sleep 60
-  if fg_ok; then record "soak-60s" PASS "still foreground after 60s open"; else record "soak-60s" FAIL "lost foreground within 60s"; fi
   shot "s1-after-60s"
+  if fg_ok; then record "soak-60s" PASS "still foreground after 60s open" "$OUT/s1-after-60s.png"; else record "soak-60s" FAIL "lost foreground within 60s" "$OUT/s1-after-60s.png"; fi
   c2=$(crash_scan); [ "$c2" = "0" ] && record "no-crash-after-60s" PASS "0 crash entries after 60s" "$OUT/s1-after-60s.png" || record "no-crash-after-60s" FAIL "$c2 crash entries" "$OUT/s1-after-60s.png"
   # --- local page matrix: real HTTP load from inside the emulator against a server on the runner ---
   PORT=8080
@@ -123,6 +123,7 @@ case "$SHARD" in
   sleep 3
   curl -sS -m 5 "http://127.0.0.1:$PORT/hits" > "$OUT/hits-before.json" 2>/dev/null
   PAGEURL="http://10.0.2.2:$PORT/company?k=test"
+  adb shell pm clear "$PKG" >/dev/null 2>&1; sleep 2
   adb shell am force-stop "$PKG"; sleep 1
   adb logcat -c 2>/dev/null || true
   adb shell am start -W -n "$PKG/$ACT" > "$OUT/launch-tap.log" 2>&1
@@ -145,6 +146,7 @@ case "$SHARD" in
   if fg_ok; then record "foreground-after-page" PASS "in foreground 30 s after the tap; START u0=$n_start external=$n_ext FATAL=$n_fatal" "$OUT/s1-page-after-30s.png"
   else record "foreground-after-page" FAIL "left the foreground within 30 s; START u0=$n_start external=$n_ext FATAL=$n_fatal" "$OUT/s1-page-after-30s.png"; fi
   # --- scenario B: page starts loading, then the server dies mid-load ---
+  adb shell pm clear "$PKG" >/dev/null 2>&1; sleep 2
   adb shell am force-stop "$PKG"; sleep 1
   adb logcat -c 2>/dev/null || true
   adb shell am start -W -n "$PKG/$ACT" > "$OUT/launch-slow.log" 2>&1
@@ -162,6 +164,33 @@ case "$SHARD" in
   sd_ext=$(grep "START u0" "$OUT/logcat-serverdied.txt" 2>/dev/null | grep -vc "$PKG" || true); sd_ext=${sd_ext:-0}
   if fg_ok; then record "foreground-after-server-died" PASS "in foreground 20 s after the server died mid-load; external=$sd_ext FATAL=$sd_fatal" "$OUT/s1-serverdied-30s.png"
   else record "foreground-after-server-died" FAIL "left the foreground after the server died mid-load; external=$sd_ext FATAL=$sd_fatal" "$OUT/s1-serverdied-30s.png"; fi
+  # --- scenario C: page already loaded, then the server dies, then the user pulls to refresh ---
+  python3 tests/local-page/server.py $PORT > "$OUT/server-c.log" 2>&1 &
+  SRV2=$!
+  sleep 3
+  adb shell pm clear "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am force-stop "$PKG"; sleep 1
+  adb logcat -c 2>/dev/null || true
+  adb shell am start -W -n "$PKG/$ACT" > "$OUT/launch-c.log" 2>&1
+  sleep 4
+  type_and_tap "$PAGEURL" >/dev/null
+  sleep 14
+  shot "s1-c-loaded"
+  curl -sS -m 5 "http://127.0.0.1:$PORT/hits" > "$OUT/hits-c.json" 2>/dev/null
+  kill $SRV2 2>/dev/null || true
+  sleep 2
+  adb shell input swipe 540 700 540 1700 400
+  sleep 15
+  shot "s1-c-refresh-failed"
+  adb shell uiautomator dump /sdcard/uic.xml >/dev/null 2>&1; adb pull /sdcard/uic.xml "$OUT/ui-c.xml" >/dev/null 2>&1
+  grep -o 'text="[^"]*"' "$OUT/ui-c.xml" 2>/dev/null | sed 's/text="//;s/"$//' | tr '\n' '|' > "$OUT/ui-c.txt"
+  adb logcat -d -v threadtime > "$OUT/logcat-c.txt" 2>/dev/null
+  c_fatal=$(grep -c "FATAL EXCEPTION" "$OUT/logcat-c.txt" 2>/dev/null || true); c_fatal=${c_fatal:-0}
+  c_ext=$(grep "START u0" "$OUT/logcat-c.txt" 2>/dev/null | grep -vc "$PKG" || true); c_ext=${c_ext:-0}
+  hits_c=$(grep -o '"/company":[ ]*[0-9]*' "$OUT/hits-c.json" 2>/dev/null | grep -o '[0-9]*' | tail -1); hits_c=${hits_c:-0}
+  if [ "${hits_c:-0}" -gt 0 ]; then record "page-loaded-before-kill" PASS "server saw /company $hits_c time(s) before the kill" "$OUT/s1-c-loaded.png"; else record "page-loaded-before-kill" FAIL "no /company hit before the kill" "$OUT/s1-c-loaded.png"; fi
+  if grep -q 'مش بترد' "$OUT/ui-c.txt" 2>/dev/null; then record "error-screen-after-failed-refresh" PASS "app showed its own error screen after the refresh failed" "$OUT/s1-c-refresh-failed.png"; else record "error-screen-after-failed-refresh" SKIP "error screen text not found in the UI dump" "$OUT/s1-c-refresh-failed.png"; fi
+  if fg_ok; then record "foreground-after-refresh-fails" PASS "still foreground 15 s after a failed refresh; external=$c_ext FATAL=$c_fatal" "$OUT/s1-c-refresh-failed.png"; else record "foreground-after-refresh-fails" FAIL "left the foreground after a failed refresh; external=$c_ext FATAL=$c_fatal" "$OUT/s1-c-refresh-failed.png"; fi
   ;;
 2) # UI tree / scroll
   adb shell am force-stop "$PKG"; launch
@@ -207,3 +236,4 @@ adb logcat -d > "$OUT/logcat-shard$SHARD.txt" 2>&1
 { echo "PASS=$PASS FAIL=$FAIL INCOMPLETE=$INCOMPLETE SKIP=$SKIP"; } > "$OUT/summary-shard$SHARD.txt"
 log "summary: PASS=$PASS FAIL=$FAIL SKIP=$SKIP"
 [ "$FAIL" = "0" ] || exit 1
+
