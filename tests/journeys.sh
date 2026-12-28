@@ -80,6 +80,15 @@ else
 fi
 adb shell pm list packages | grep -q "$PKG" && log "package present" || log "package missing"
 
+# ---- Maestro mode -------------------------------------------------------
+# Enabled by the file tests/maestro. Runs the real Maestro flow for the app and
+# stops there; the generic journeys below stay exactly as they were otherwise.
+if [ -f tests/maestro ]; then
+  bash tests/maestro-cashier.sh "$SHARD" "$API"
+  cp /dev/null "$OUT/shard-done-$SHARD" 2>/dev/null || true
+  exit 0
+fi
+
 case "$SHARD" in
 1) # cold launch
   adb shell am force-stop "$PKG"; sleep 1
