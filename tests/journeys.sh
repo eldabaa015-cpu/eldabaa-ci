@@ -215,6 +215,29 @@ case "$SHARD" in
   if [ "${hits_c:-0}" -gt 0 ]; then record "page-loaded-before-kill" PASS "server saw /company $hits_c time(s) before the kill" "$OUT/s1-c-loaded.png"; else record "page-loaded-before-kill" FAIL "no /company hit before the kill" "$OUT/s1-c-loaded.png"; fi
   if grep -q 'مش بترد' "$OUT/ui-c.txt" 2>/dev/null; then record "error-screen-after-failed-refresh" PASS "app showed its own error screen after the refresh failed" "$OUT/s1-c-refresh-failed.png"; else record "error-screen-after-failed-refresh" SKIP "error screen text not found in the UI dump" "$OUT/s1-c-refresh-failed.png"; fi
   if fg_ok; then record "foreground-after-refresh-fails" PASS "still foreground 15 s after a failed refresh; external=$c_ext FATAL=$c_fatal" "$OUT/s1-c-refresh-failed.png"; else record "foreground-after-refresh-fails" FAIL "left the foreground after a failed refresh; external=$c_ext FATAL=$c_fatal" "$OUT/s1-c-refresh-failed.png"; fi
+  # --- scenario D: error screen up, server comes back, retry tap must load the page again ---
+  python3 tests/local-page/server.py $PORT > "$OUT/server-d.log" 2>&1 &
+  SRV3=$!
+  sleep 3
+  curl -sS -m 5 "http://127.0.0.1:$PORT/hits" > "$OUT/hits-d-before.json" 2>/dev/null
+  d_before=$(grep -o '"/company":[ ]*[0-9]*' "$OUT/hits-d-before.json" 2>/dev/null | grep -o '[0-9]*' | tail -1); d_before=${d_before:-0}
+  dump_ui
+  rb=$(bounds_xy 'text="إعادة المحاولة"'); [ -n "$rb" ] || rb="540 1500"
+  log "scenario D: retry tap at [$rb], hits before=$d_before"
+  adb shell input tap $rb
+  sleep 15
+  shot "s1-d-after-retry"
+  curl -sS -m 5 "http://127.0.0.1:$PORT/hits" > "$OUT/hits-d-after.json" 2>/dev/null
+  adb shell uiautomator dump /sdcard/uid.xml >/dev/null 2>&1; adb pull /sdcard/uid.xml "$OUT/ui-d.xml" >/dev/null 2>&1
+  grep -o 'text="[^"]*"' "$OUT/ui-d.xml" 2>/dev/null | sed 's/text="//;s/"$//' | tr '\n' '|' > "$OUT/ui-d.txt"
+  adb logcat -d -v threadtime > "$OUT/logcat-d.txt" 2>/dev/null
+  d_fatal=$(grep -c "FATAL EXCEPTION" "$OUT/logcat-d.txt" 2>/dev/null || true); d_fatal=${d_fatal:-0}
+  d_ext=$(grep "START u0" "$OUT/logcat-d.txt" 2>/dev/null | grep -vc "$PKG" || true); d_ext=${d_ext:-0}
+  d_after=$(grep -o '"/company":[ ]*[0-9]*' "$OUT/hits-d-after.json" 2>/dev/null | grep -o '[0-9]*' | tail -1); d_after=${d_after:-0}
+  if [ "${d_after:-0}" -gt "${d_before:-0}" ]; then record "retry-reloads-after-server-returns" PASS "server saw /company again after the retry ($d_before -> $d_after)" "$OUT/s1-d-after-retry.png"; else record "retry-reloads-after-server-returns" FAIL "no new /company request after the retry ($d_before -> $d_after)" "$OUT/s1-d-after-retry.png"; fi
+  if grep -q 'مش بترد' "$OUT/ui-d.txt" 2>/dev/null; then record "error-screen-gone-after-retry" FAIL "the error screen is still up after the retry" "$OUT/s1-d-after-retry.png"; else record "error-screen-gone-after-retry" PASS "error screen is gone, the page took over" "$OUT/s1-d-after-retry.png"; fi
+  if fg_ok; then record "foreground-after-retry" PASS "in foreground 15 s after the retry; external=$d_ext FATAL=$d_fatal" "$OUT/s1-d-after-retry.png"; else record "foreground-after-retry" FAIL "left the foreground after the retry; external=$d_ext FATAL=$d_fatal" "$OUT/s1-d-after-retry.png"; fi
+  kill $SRV3 2>/dev/null || true
   ;;
 2) # UI tree / scroll
   adb shell am force-stop "$PKG"; launch
