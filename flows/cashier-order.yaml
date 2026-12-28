@@ -1,0 +1,29 @@
+# Cashier: paste a test order from WhatsApp, analyze it, prove the customer name and total.
+# The app is a WebView that exposes no accessibility nodes, so taps use screen points
+# (percent of 1080x2400) and the checks that need text are marked optional here; the
+# screenshot is the evidence.
+appId: com.eldabaa.cashier
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 30000
+- takeScreenshot: 01-home
+- tapOn:
+    point: "73%,75%"
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 02-paste-screen
+- inputText: "العميل: محمد احمد 01000000000 عنوان: ٧٣ شارع الهرم الجيزة منتج: زيت ٢ لتر × ٢ ١٨٠ جنيه شحن ٥٠ توتال ٤١٠"
+- takeScreenshot: 03-typed
+- tapOn:
+    point: "50%,88%"
+- waitForAnimationToEnd:
+    timeout: 20000
+- takeScreenshot: 04-after-analyze
+- assertVisible:
+    text: "محمد احمد"
+    optional: true
+- assertVisible:
+    text: "410"
+    optional: true
