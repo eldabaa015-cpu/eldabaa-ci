@@ -1,0 +1,2 @@
+runs=5 avg=2559ms max=3310ms min=1896ms median=2223ms
+all=3283,3310,1896,2085,2223

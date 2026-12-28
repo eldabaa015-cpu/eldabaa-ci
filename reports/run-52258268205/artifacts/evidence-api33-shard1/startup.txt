@@ -1,0 +1,7 @@
+run1 wall=3920ms TotalTime=3283ms WaitTime=3398ms Displayed=none
+run2 wall=3453ms TotalTime=3310ms WaitTime=3338ms Displayed=none
+run3 wall=1968ms TotalTime=1896ms WaitTime=1904ms Displayed=none
+run4 wall=2211ms TotalTime=2085ms WaitTime=2119ms Displayed=none
+run5 wall=2546ms TotalTime=2223ms WaitTime=2230ms Displayed=none
+runs=5 avg=2559ms max=3310ms min=1896ms median=2223ms
+all=3283,3310,1896,2085,2223
