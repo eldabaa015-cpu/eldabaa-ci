@@ -1,0 +1,15 @@
+12-28 00:14:51.214   483  2232 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 00:14:51.344   483  2228 W ActivityTaskManager: takeTaskSnapshot: taskId=11 not found or not visible
+12-28 00:14:52.858   483   656 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity: +1s546ms
+12-28 00:14:56.933  7727  7727 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:14:56.958  7727  7727 I AndroidRuntime: Using default boot image
+12-28 00:14:56.958  7727  7727 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:14:57.176  7727  7727 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:14:58.299  7727  7727 D AndroidRuntime: Shutting down VM
+12-28 00:15:07.122  8143  8143 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:15:07.125  8143  8143 I AndroidRuntime: Using default boot image
+12-28 00:15:07.125  8143  8143 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:15:07.204  8143  8143 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:15:08.220  8143  8143 D AndroidRuntime: Shutting down VM
+12-28 00:15:09.246   483   657 W ActivityTaskManager:   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-28 00:15:09.247   483   657 W ActivityTaskManager:   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity

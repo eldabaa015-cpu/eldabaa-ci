@@ -1,0 +1,20 @@
+12-28 00:15:41.151   483  2232 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 00:15:42.286   483   668 I ActivityManager: Start proc 8384:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 00:15:42.395  8351  8399 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.eldabaa.oproom/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-28 00:15:42.395  8351  8399 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-28 00:15:42.428  8384  8384 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 00:15:47.433  8437  8437 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:15:47.455  8437  8437 I AndroidRuntime: Using default boot image
+12-28 00:15:47.455  8437  8437 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:15:47.678  8437  8437 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:15:48.764  8437  8437 D AndroidRuntime: Shutting down VM
+12-28 00:15:58.809  8845  8845 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:15:58.812  8845  8845 I AndroidRuntime: Using default boot image
+12-28 00:15:58.812  8845  8845 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:15:58.895  8845  8845 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:15:59.924  8845  8845 D AndroidRuntime: Shutting down VM
+12-28 00:16:24.081  8894  8894 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 00:16:24.084  8894  8894 I AndroidRuntime: Using default boot image
+12-28 00:16:24.084  8894  8894 I AndroidRuntime: Leaving lock profiling enabled
+12-28 00:16:24.174  8894  8894 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 00:16:25.240  8894  8894 D AndroidRuntime: Shutting down VM
