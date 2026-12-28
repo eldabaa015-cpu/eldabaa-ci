@@ -1,0 +1,200 @@
+12-28 13:59:20.193   496  1530 I ActivityManager: Killing 6396:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i2 (adj 0): isolated not needed
+12-28 13:59:23.311   496  2879 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 13:59:23.493   496   538 I ActivityManager: Start proc 7776:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 13:59:23.501  7745  7745 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.eldabaa.oproom/cache/WebView/Crashpad: No such file or directory (2)
+12-28 13:59:28.071  7815  7815 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:28.072  7815  7815 I AndroidRuntime: Using default boot image
+12-28 13:59:28.072  7815  7815 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:28.126  7815  7815 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:59:29.151  7815  7815 D AndroidRuntime: Shutting down VM
+12-28 13:59:29.661  7832  7832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:29.663  7832  7832 I AndroidRuntime: Using default boot image
+12-28 13:59:29.663  7832  7832 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:29.711  7832  7832 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:29.716  7832  7832 D AndroidRuntime: Shutting down VM
+12-28 13:59:32.197  7850  7850 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:32.198  7850  7850 I AndroidRuntime: Using default boot image
+12-28 13:59:32.198  7850  7850 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:32.255  7850  7850 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:32.275  7850  7850 D AndroidRuntime: Shutting down VM
+12-28 13:59:32.726  7863  7863 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:32.728  7863  7863 I AndroidRuntime: Using default boot image
+12-28 13:59:32.741  7863  7863 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:32.812  7863  7863 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:32.814  7863  7863 D AndroidRuntime: Shutting down VM
+12-28 13:59:33.285  7875  7875 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:33.286  7875  7875 I AndroidRuntime: Using default boot image
+12-28 13:59:33.286  7875  7875 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:33.333  7875  7875 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:33.335  7875  7875 D AndroidRuntime: Shutting down VM
+12-28 13:59:33.803  7887  7887 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:33.815  7887  7887 I AndroidRuntime: Using default boot image
+12-28 13:59:33.815  7887  7887 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:33.861  7887  7887 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:33.863  7887  7887 D AndroidRuntime: Shutting down VM
+12-28 13:59:34.315  7899  7899 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:34.317  7899  7899 I AndroidRuntime: Using default boot image
+12-28 13:59:34.317  7899  7899 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:34.363  7899  7899 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:34.365  7899  7899 D AndroidRuntime: Shutting down VM
+12-28 13:59:34.815  7911  7911 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:34.827  7911  7911 I AndroidRuntime: Using default boot image
+12-28 13:59:34.827  7911  7911 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:34.874  7911  7911 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:34.877  7911  7911 D AndroidRuntime: Shutting down VM
+12-28 13:59:35.320  7923  7923 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:35.321  7923  7923 I AndroidRuntime: Using default boot image
+12-28 13:59:35.321  7923  7923 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:35.375  7923  7923 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:35.378  7923  7923 D AndroidRuntime: Shutting down VM
+12-28 13:59:35.823  7935  7935 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:35.837  7935  7935 I AndroidRuntime: Using default boot image
+12-28 13:59:35.837  7935  7935 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:35.884  7935  7935 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:35.886  7935  7935 D AndroidRuntime: Shutting down VM
+12-28 13:59:36.330  7947  7947 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:36.331  7947  7947 I AndroidRuntime: Using default boot image
+12-28 13:59:36.331  7947  7947 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:36.376  7947  7947 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:36.379  7947  7947 D AndroidRuntime: Shutting down VM
+12-28 13:59:36.823  7959  7959 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:36.824  7959  7959 I AndroidRuntime: Using default boot image
+12-28 13:59:36.824  7959  7959 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:36.875  7959  7959 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:36.878  7959  7959 D AndroidRuntime: Shutting down VM
+12-28 13:59:37.323  7971  7971 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:37.327  7971  7971 I AndroidRuntime: Using default boot image
+12-28 13:59:37.327  7971  7971 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:37.375  7971  7971 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:37.378  7971  7971 D AndroidRuntime: Shutting down VM
+12-28 13:59:37.822  7983  7983 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:37.823  7983  7983 I AndroidRuntime: Using default boot image
+12-28 13:59:37.823  7983  7983 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:37.869  7983  7983 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:37.871  7983  7983 D AndroidRuntime: Shutting down VM
+12-28 13:59:38.329  7995  7995 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:38.339  7995  7995 I AndroidRuntime: Using default boot image
+12-28 13:59:38.339  7995  7995 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:38.384  7995  7995 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:38.387  7995  7995 D AndroidRuntime: Shutting down VM
+12-28 13:59:38.836  8007  8007 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:38.837  8007  8007 I AndroidRuntime: Using default boot image
+12-28 13:59:38.837  8007  8007 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:38.887  8007  8007 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:38.890  8007  8007 D AndroidRuntime: Shutting down VM
+12-28 13:59:39.333  8019  8019 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:39.337  8019  8019 I AndroidRuntime: Using default boot image
+12-28 13:59:39.337  8019  8019 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:39.389  8019  8019 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:39.393  8019  8019 D AndroidRuntime: Shutting down VM
+12-28 13:59:39.836  8031  8031 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:39.837  8031  8031 I AndroidRuntime: Using default boot image
+12-28 13:59:39.837  8031  8031 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:39.883  8031  8031 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:39.885  8031  8031 D AndroidRuntime: Shutting down VM
+12-28 13:59:40.333  8043  8043 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:40.334  8043  8043 I AndroidRuntime: Using default boot image
+12-28 13:59:40.334  8043  8043 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:40.380  8043  8043 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:40.382  8043  8043 D AndroidRuntime: Shutting down VM
+12-28 13:59:40.831  8055  8055 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:40.842  8055  8055 I AndroidRuntime: Using default boot image
+12-28 13:59:40.842  8055  8055 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:40.888  8055  8055 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:40.890  8055  8055 D AndroidRuntime: Shutting down VM
+12-28 13:59:41.347  8069  8069 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:41.348  8069  8069 I AndroidRuntime: Using default boot image
+12-28 13:59:41.348  8069  8069 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:41.399  8069  8069 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:41.401  8069  8069 D AndroidRuntime: Shutting down VM
+12-28 13:59:41.845  8081  8081 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:41.857  8081  8081 I AndroidRuntime: Using default boot image
+12-28 13:59:41.857  8081  8081 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:41.903  8081  8081 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:41.905  8081  8081 D AndroidRuntime: Shutting down VM
+12-28 13:59:42.348  8093  8093 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:42.350  8093  8093 I AndroidRuntime: Using default boot image
+12-28 13:59:42.350  8093  8093 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:42.395  8093  8093 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:42.398  8093  8093 D AndroidRuntime: Shutting down VM
+12-28 13:59:42.842  8105  8105 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:42.843  8105  8105 I AndroidRuntime: Using default boot image
+12-28 13:59:42.843  8105  8105 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:42.889  8105  8105 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:42.892  8105  8105 D AndroidRuntime: Shutting down VM
+12-28 13:59:43.348  8117  8117 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:43.362  8117  8117 I AndroidRuntime: Using default boot image
+12-28 13:59:43.362  8117  8117 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:43.410  8117  8117 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:43.413  8117  8117 D AndroidRuntime: Shutting down VM
+12-28 13:59:43.861  8129  8129 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:43.862  8129  8129 I AndroidRuntime: Using default boot image
+12-28 13:59:43.862  8129  8129 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:43.909  8129  8129 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:43.911  8129  8129 D AndroidRuntime: Shutting down VM
+12-28 13:59:44.361  8141  8141 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:44.375  8141  8141 I AndroidRuntime: Using default boot image
+12-28 13:59:44.375  8141  8141 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:44.424  8141  8141 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:44.427  8141  8141 D AndroidRuntime: Shutting down VM
+12-28 13:59:44.872  8153  8153 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:44.874  8153  8153 I AndroidRuntime: Using default boot image
+12-28 13:59:44.874  8153  8153 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:44.924  8153  8153 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:44.926  8153  8153 D AndroidRuntime: Shutting down VM
+12-28 13:59:45.371  8165  8165 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:45.382  8165  8165 I AndroidRuntime: Using default boot image
+12-28 13:59:45.382  8165  8165 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:45.429  8165  8165 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:45.431  8165  8165 D AndroidRuntime: Shutting down VM
+12-28 13:59:45.877  8177  8177 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:45.879  8177  8177 I AndroidRuntime: Using default boot image
+12-28 13:59:45.879  8177  8177 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:45.930  8177  8177 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:45.933  8177  8177 D AndroidRuntime: Shutting down VM
+12-28 13:59:46.376  8189  8189 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:46.387  8189  8189 I AndroidRuntime: Using default boot image
+12-28 13:59:46.387  8189  8189 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:46.432  8189  8189 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:46.435  8189  8189 D AndroidRuntime: Shutting down VM
+12-28 13:59:46.879  8201  8201 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:46.881  8201  8201 I AndroidRuntime: Using default boot image
+12-28 13:59:46.881  8201  8201 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:46.928  8201  8201 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:46.930  8201  8201 D AndroidRuntime: Shutting down VM
+12-28 13:59:47.373  8213  8213 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:47.374  8213  8213 I AndroidRuntime: Using default boot image
+12-28 13:59:47.374  8213  8213 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:47.420  8213  8213 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:47.422  8213  8213 D AndroidRuntime: Shutting down VM
+12-28 13:59:47.866  8225  8225 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:47.869  8225  8225 I AndroidRuntime: Using default boot image
+12-28 13:59:47.869  8225  8225 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:47.916  8225  8225 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:47.919  8225  8225 D AndroidRuntime: Shutting down VM
+12-28 13:59:48.362  8237  8237 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:48.364  8237  8237 I AndroidRuntime: Using default boot image
+12-28 13:59:48.364  8237  8237 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:48.409  8237  8237 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:48.411  8237  8237 D AndroidRuntime: Shutting down VM
+12-28 13:59:48.855  8249  8249 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:48.856  8249  8249 I AndroidRuntime: Using default boot image
+12-28 13:59:48.856  8249  8249 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:48.903  8249  8249 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:48.905  8249  8249 D AndroidRuntime: Shutting down VM
+12-28 13:59:49.350  8261  8261 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:49.364  8261  8261 I AndroidRuntime: Using default boot image
+12-28 13:59:49.364  8261  8261 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:49.411  8261  8261 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:49.414  8261  8261 D AndroidRuntime: Shutting down VM
+12-28 13:59:49.857  8273  8273 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:49.858  8273  8273 I AndroidRuntime: Using default boot image
+12-28 13:59:49.858  8273  8273 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:49.905  8273  8273 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:49.907  8273  8273 D AndroidRuntime: Shutting down VM
+12-28 13:59:50.351  8285  8285 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:50.352  8285  8285 I AndroidRuntime: Using default boot image
+12-28 13:59:50.352  8285  8285 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:50.402  8285  8285 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 13:59:50.404  8285  8285 D AndroidRuntime: Shutting down VM
+12-28 13:59:50.850  8297  8297 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<

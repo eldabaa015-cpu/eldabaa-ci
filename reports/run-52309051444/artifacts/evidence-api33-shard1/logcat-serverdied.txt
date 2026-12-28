@@ -1,0 +1,706 @@
+--------- beginning of system
+12-28 13:59:28.783   478  1637 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10174; state: DISABLED
+12-28 13:59:28.786   478  1637 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10174; state: DISABLED
+12-28 13:59:28.787   478  1637 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10174; state: DISABLED
+12-28 13:59:28.787   478  1637 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10174; state: DISABLED
+12-28 13:59:28.787   478  1637 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10174; state: DISABLED
+12-28 13:59:28.787   478  1637 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10174; state: ENABLED
+12-28 13:59:28.790   478  1637 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10174; state: ENABLED
+12-28 13:59:28.790   478  1637 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10174; state: ENABLED
+12-28 13:59:28.792   478   503 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10174; state: DISABLED
+12-28 13:59:28.792   478   503 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10174; state: DISABLED
+12-28 13:59:28.792   478   503 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10174; state: DISABLED
+12-28 13:59:28.792   478   503 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10174; state: ENABLED
+12-28 13:59:28.793   478   514 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10174; state: ENABLED
+--------- beginning of main
+12-28 13:59:28.796  1020  1020 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-28 13:59:28.796   756   802 D SplashScreenView: Build android.window.SplashScreenView{c7e3071 V.E...... ......ID 0,0-0,0}
+12-28 13:59:28.796   756   802 D SplashScreenView: Icon: view: android.widget.ImageView{ce33e56 V.ED..... ......I. 0,0-0,0 #10204dd android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@643eed7 size: 504
+12-28 13:59:28.796   756   802 D SplashScreenView: Branding: view: android.view.View{efc63c4 G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 13:59:28.802   284   284 D Zygote  : Forked child process 7944
+12-28 13:59:28.809   478   514 I ActivityManager: Start proc 7944:com.eldabaa.oproom/u0a174 for next-top-activity {com.eldabaa.oproom/com.eldabaa.oproom.MainActivity}
+12-28 13:59:28.827   756   812 W Parcel  : Expecting binder but got null!
+12-28 13:59:28.828   478  1069 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10174; state: DISABLED
+12-28 13:59:28.828   478  1069 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10174; state: DISABLED
+12-28 13:59:28.839  7944  7944 I .eldabaa.oproom: Using CollectorTypeCC GC.
+12-28 13:59:28.840  7944  7944 W .eldabaa.oproom: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:28.840  7944  7944 W .eldabaa.oproom: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-28 13:59:28.845   478   497 D CoreBackPreview: Window{571e158 u0 Splash Screen com.eldabaa.oproom}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ad07396, mPriority=0}
+12-28 13:59:28.851   373   387 I adbd    : jdwp connection from 7944
+12-28 13:59:28.882  1020  1952 D EGL_emulation: app_time_stats: avg=580.00ms min=35.68ms max=3151.55ms count=6
+12-28 13:59:28.960   756   789 W Looper  : Slow delivery took 59ms wmshell.main h=android.os.Handler c=null m=1
+12-28 13:59:28.966  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10174; state: ENABLED
+12-28 13:59:29.147   756   789 W Looper  : Drained
+12-28 13:59:29.152  7944  7944 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~nTLbt95EYQ0VtwdIC7QDYg==/com.eldabaa.oproom-B0ymi-vem_nRuMP61q-wiA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~nTLbt95EYQ0VtwdIC7QDYg==/com.eldabaa.oproom-B0ymi-vem_nRuMP61q-wiA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.eldabaa.oproom
+12-28 13:59:29.170  7944  7944 V GraphicsEnvironment: ANGLE Developer option for 'com.eldabaa.oproom' set to: 'default'
+12-28 13:59:29.170  7944  7944 V GraphicsEnvironment: ANGLE GameManagerService for com.eldabaa.oproom: false
+12-28 13:59:29.170  7944  7944 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 13:59:29.172  7944  7944 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-28 13:59:29.173  7944  7944 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-28 13:59:29.177  7944  7961 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 13:59:29.178  7944  7961 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 13:59:29.180  7944  7961 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 13:59:29.274   360   374 W TransactionTracing: Could not find layer handle 0x72905fa93ab0
+12-28 13:59:29.274   360   374 W TransactionTracing: Could not find layer handle 0x72905fa910b0
+12-28 13:59:29.309  1020  1020 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARING
+12-28 13:59:29.309  1020  1020 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARED
+12-28 13:59:29.313  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10174; state: ENABLED
+12-28 13:59:29.360  7944  7944 I WebViewFactory: Loading com.google.android.webview version 109.0.5414.123 (code 541412337)
+12-28 13:59:29.367  7944  7944 W ziparchive: Unable to open '/data/app/~~9JA201veF6K0G91KeGTSDw==/com.google.android.trichromelibrary_541412337-hozROgvcrXS9HKo5wB-ENA==/TrichromeLibrary.dm': No such file or directory
+12-28 13:59:29.368  7944  7944 W ziparchive: Unable to open '/data/app/~~9JA201veF6K0G91KeGTSDw==/com.google.android.trichromelibrary_541412337-hozROgvcrXS9HKo5wB-ENA==/TrichromeLibrary.dm': No such file or directory
+12-28 13:59:29.368  7944  7944 W .eldabaa.oproom: Entry not found
+12-28 13:59:29.368  7944  7944 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~9JA201veF6K0G91KeGTSDw==/com.google.android.trichromelibrary_541412337-hozROgvcrXS9HKo5wB-ENA==/TrichromeLibrary.apk. target_sdk_version=33, uses_libraries=ALL, library_path=/data/app/~~GnlCcagKKKoyGFQe6Cau0Q==/com.google.android.webview-XePUCNyelhcEsL3uHgzVcA==/lib/x86_64:/data/app/~~GnlCcagKKKoyGFQe6Cau0Q==/com.google.android.webview-XePUCNyelhcEsL3uHgzVcA==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~9JA201veF6K0G91KeGTSDw==/com.google.android.trichromelibrary_541412337-hozROgvcrXS9HKo5wB-ENA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-28 13:59:29.377  7944  7944 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~GnlCcagKKKoyGFQe6Cau0Q==/com.google.android.webview-XePUCNyelhcEsL3uHgzVcA==/WebViewGoogle.apk. target_sdk_version=33, uses_libraries=, library_path=/data/app/~~GnlCcagKKKoyGFQe6Cau0Q==/com.google.android.webview-XePUCNyelhcEsL3uHgzVcA==/lib/x86_64:/data/app/~~GnlCcagKKKoyGFQe6Cau0Q==/com.google.android.webview-XePUCNyelhcEsL3uHgzVcA==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~9JA201veF6K0G91KeGTSDw==/com.google.android.trichromelibrary_541412337-hozROgvcrXS9HKo5wB-ENA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-28 13:59:29.423  7944  7944 I cr_WVCFactoryProvider: Loaded version=109.0.5414.123 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-28 13:59:29.432  7944  7944 I cr_LibraryLoader: Successfully loaded native library
+12-28 13:59:29.446  7944  7944 I cr_CachingUmaRecorder: Flushed 9 samples from 9 histograms.
+12-28 13:59:29.457  7944  7969 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.eldabaa.oproom/app_webview/variations_seed_new"
+12-28 13:59:29.457  7944  7969 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.eldabaa.oproom/app_webview/variations_seed"
+12-28 13:59:29.457  7944  7969 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-28 13:59:29.472   478  1069 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10174; state: DISABLED
+12-28 13:59:29.474   478   497 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 99003; state: DISABLED
+12-28 13:59:29.474   478   514 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10174; state: ENABLED
+12-28 13:59:29.480   938   938 D Zygote  : Forked child process 7974
+12-28 13:59:29.481   478   514 I ActivityManager: Start proc 7974:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 13:59:29.486  7974  7974 I ocessService0:0: Using CollectorTypeCC GC.
+12-28 13:59:29.487  7974  7974 W ocessService0:0: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:29.487  7974  7974 W ocessService0:0: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-28 13:59:29.489   373   387 I adbd    : jdwp connection from 7974
+12-28 13:59:29.517  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10174; state: ENABLED
+12-28 13:59:29.543  7974  7974 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 99003; state: ENABLED
+12-28 13:59:29.571  7974  7974 I LoadedApk: No resource references to update in package com.google.android.trichromelibrary
+12-28 13:59:29.571  7974  7974 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 13:59:29.571  7974  7974 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 13:59:29.572  7974  7974 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 13:59:29.574  7974  7974 I cr_ChildProcessService: Creating new ChildProcessService pid=7974
+12-28 13:59:29.596  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10174; state: ENABLED
+12-28 13:59:29.600  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10174; state: ENABLED
+12-28 13:59:29.604   478   558 D ConnectivityService: requestNetwork for uid/pid:10174/7944 activeRequest: null callbackRequest: 159 [NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.eldabaa.oproom UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 13:59:29.605   478   701 D ConnectivityService: NetReassign [160 : null → 100] [c 1] [a 0] [i 1]
+12-28 13:59:29.605   478   694 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.eldabaa.oproom UnderlyingNetworks: Null] ]
+12-28 13:59:29.606   478   694 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.eldabaa.oproom UnderlyingNetworks: Null] ]
+12-28 13:59:29.606   478   694 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.eldabaa.oproom UnderlyingNetworks: Null] ]
+12-28 13:59:29.606   478   694 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.eldabaa.oproom UnderlyingNetworks: Null] ]
+12-28 13:59:29.608   478   701 D ConnectivityService: NetReassign [no changes] [c 0] [a 1] [i 1]
+12-28 13:59:29.631   360   374 W TransactionTracing: Could not find layer handle 0x72905fa92df0
+12-28 13:59:29.697  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10174; state: DISABLED
+12-28 13:59:29.699  7944  7960 W Parcel  : Expecting binder but got null!
+12-28 13:59:29.702   478  2077 D CoreBackPreview: Window{90b7792 u0 com.eldabaa.oproom/com.eldabaa.oproom.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@de1f560, mPriority=0}
+12-28 13:59:29.708  2636  2962 I cr_VariationsUtils: Throttling seed download job
+12-28 13:59:29.708  2636  2962 I cr_VariationsUtils: Writing new seed to app's data directory
+12-28 13:59:29.727  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 193247900; UID 10174; state: ENABLED
+12-28 13:59:29.841  7944  7960 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 13:59:29.844   360   374 W TransactionTracing: Could not find layer handle 0x72905fa952b0
+12-28 13:59:29.844   360   374 W TransactionTracing: Could not find layer handle 0x72905fa94a10
+12-28 13:59:29.879  7944  7960 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:59:29.880  7944  7960 D EGL_emulation: eglCreateContext: 0x7b6fb3a8d250: maj 3 min 0 rcv 3
+12-28 13:59:29.881  7944  7960 D EGL_emulation: eglMakeCurrent: 0x7b6fb3a8d250: ver 3 0 (tinfo 0x7b71d0a60080) (first time)
+12-28 13:59:29.900   127   127 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 13:59:29.901  7944  7960 I Gralloc4: mapper 4.x is not supported
+12-28 13:59:29.923   127   127 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-28 13:59:29.929   126   126 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 13:59:29.929  7944  7960 W Gralloc4: allocator 4.x is not supported
+12-28 13:59:29.941  7944  7960 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[12]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[12]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: 2023011913_en[3]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: 2023011913_en[3]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[12]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[8]
+12-28 13:59:30.322  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[12]
+12-28 13:59:30.323  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: tflite-nwp-be541314788c7304827a9710c3ac4edb[3]
+12-28 13:59:30.323  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: tflite-nwp-be541314788c7304827a9710c3ac4edb[3]
+12-28 13:59:30.326  7944  7944 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-28 13:59:30.329   478  2077 D OomAdjuster: Not killing cached processes
+12-28 13:59:30.363   478   500 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity: +1s572ms
+12-28 13:59:30.394  1020  2139 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 13:59:30.396   478  1069 W InputManager-JNI: Input channel object '571e158 Splash Screen com.eldabaa.oproom (client)' was disposed without first being removed with the input manager!
+12-28 13:59:30.425  1020  2124 I s.nexuslauncher: oneway function results for code 2 on binder at 0x7b6f43aef920 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 13:59:30.426   360   374 W TransactionTracing: Could not find layer handle 0x72905fa93db0
+12-28 13:59:30.426   360   374 W TransactionTracing: Could not find layer handle 0x72905fa932d0
+12-28 13:59:30.426   360   374 W TransactionTracing: Could not find layer handle 0x72905fa93ff0
+12-28 13:59:30.426   360   374 W TransactionTracing: Could not find layer handle 0x72905fa94d10
+12-28 13:59:30.426   360   374 W TransactionTracing: Could not find layer handle 0x72905fa906f0
+12-28 13:59:30.434   478  2077 W WindowManager: Failed looking up window session=Session{91ab867 756:u0a10157} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6050 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:943 android.view.IWindowSession$Stub.onTransact:1180 
+12-28 13:59:30.434   478  2077 E WindowManager: setOnBackInvokedCallback(): No window state for package:com.android.systemui
+12-28 13:59:30.436  1838  2824 I PBSessionCacheImpl: Deleted sessionId[8085407953587349] from persistence.
+12-28 13:59:30.440   478  1637 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10174; state: ENABLED
+12-28 13:59:30.445  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-28 13:59:30.449  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 13:59:30.450  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.eldabaa.oproom fieldId=-1 fieldName=null extras=null}, false)
+12-28 13:59:30.450  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 13:59:30.450  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 13:59:30.463  1838  2874 W SearchServiceCore: Abort, client detached.
+12-28 13:59:32.570   756   812 D EGL_emulation: app_time_stats: avg=30003.31ms min=30003.31ms max=30003.31ms count=1
+12-28 13:59:34.455  8017  8017 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:34.459  8017  8017 I AndroidRuntime: Using default boot image
+12-28 13:59:34.459  8017  8017 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:34.460  8017  8017 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 13:59:34.461  8017  8017 I app_process: Using CollectorTypeCC GC.
+12-28 13:59:34.534  8017  8017 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 13:59:34.534  8017  8017 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+12-28 13:59:34.542  8017  8017 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:34.542  8017  8017 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-28 13:59:34.543  8017  8017 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567])
+12-28 13:59:34.558  8017  8017 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:59:34.564  8017  8031 V UiAutomation: Init UiAutomation@939ccd[id=5, flags=0]
+12-28 13:59:34.571  1633  1679 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:34.575   478   478 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 13:59:34.575  1633  1679 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:34.576  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:34.576  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:34.576  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:34.576  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:34.577  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:34.577  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:34.577  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:34.577  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:34.577  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:34.578  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:34.581  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:34.581  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:34.581  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:34.582  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:34.582  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:34.582  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:34.607  4937  4937 V SafetyCenterAccessibilityListener: accessibility event occurred, safety center feature not enabled.
+12-28 13:59:34.614  1838  2235 I A       : NGA disabled due to not being eligible.
+12-28 13:59:34.617   756   789 W Looper  : Slow dispatch took 36ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda1@2c2675c m=0
+12-28 13:59:34.662  5916  8033 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 250 [CONTEXT service_id=218 ]
+12-28 13:59:34.672  5916  6217 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 16 uptime_millis: 16 exec_start_elapsed_seconds: 250 [CONTEXT service_id=218 ]
+12-28 13:59:34.678   283  8035 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10120 0}
+12-28 13:59:34.678   283  8036 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 13:59:34.679   283  8037 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 13:59:34.683   283  8036 I resolv  : res_nsend: used send_dg 404 terrno: 0
+12-28 13:59:34.683   283  8036 I resolv  : doQuery: rcode=0, ancount=8, return value=404
+12-28 13:59:34.685   283  8037 I resolv  : res_nsend: used send_dg 308 terrno: 0
+12-28 13:59:34.685   283  8037 I resolv  : doQuery: rcode=0, ancount=8, return value=308
+12-28 13:59:34.686  2932  3419 D TrafficStats: tagSocket(104) with statsTag=0x1803, statsUid=10120
+12-28 13:59:34.691  5916  8033 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 250 [CONTEXT service_id=218 ]
+12-28 13:59:34.696  5916  8033 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 13 uptime_millis: 13 exec_start_elapsed_seconds: 250 [CONTEXT service_id=218 ]
+12-28 13:59:34.789  3809  3842 I RemoteProvisioningService: Notify key generated ping for secLevel: 1
+12-28 13:59:34.790   478  1637 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-28 13:59:34.790  3809  3842 I RemoteProvisioner: Pool status 6, 5, 0, 6
+12-28 13:59:34.790  3809  3842 I RemoteProvisioningService: Pool status.
+12-28 13:59:34.790  3809  3842 I RemoteProvisioningService: Total: 6
+12-28 13:59:34.790  3809  3842 I RemoteProvisioningService: Attested: 6
+12-28 13:59:34.790  3809  3842 I RemoteProvisioningService: Unassigned: 5
+12-28 13:59:34.790  3809  3842 I RemoteProvisioningService: Expiring: 0
+12-28 13:59:34.790  3809  3842 I RemoteProvisioningService.KeyPoolStats: Sufficient keys are available, no CSR needed.
+12-28 13:59:34.790  3809  3842 I RemoteProvisioningService: No provisioning needed.
+12-28 13:59:34.921  2932  8034 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-28 13:59:34.921  2932  8034 W libc    : Access denied finding property "service.adb.tls.port"
+12-28 13:59:34.919  2932  2932 W IntentService[D: type=1400 audit(0.0:49): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=269 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 13:59:34.919  2932  2932 W IntentService[D: type=1400 audit(0.0:50): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=61 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 13:59:34.951  2932  8034 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 13:59:34.952  2932  8034 D EGL_emulation: eglCreateContext: 0x7b6fb3a8ebd0: maj 3 min 0 rcv 3
+12-28 13:59:34.954  2932  8034 D EGL_emulation: eglMakeCurrent: 0x7b6fb3a8ebd0: ver 3 0 (tinfo 0x7b71cda5c300) (first time)
+12-28 13:59:35.057  2932  8034 W SystemServiceRegistry: No service published for: persistent_data_block
+12-28 13:59:35.074   283  8040 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10120 0}
+12-28 13:59:35.074  2932  8034 D TrafficStats: tagSocket(114) with statsTag=0x1809, statsUid=-1
+12-28 13:59:35.075  2932  8034 D TrafficStats: tagSocket(114) with statsTag=0x1809, statsUid=-1
+12-28 13:59:35.075  2932  8034 D TrafficStats: tagSocket(114) with statsTag=0x1809, statsUid=-1
+12-28 13:59:35.153  1477  1559 I ProtoXDBBufferWrapper: ProtoXDBBufferWrapper.flushToStorage():153 Flushed 7 data item(s) to storage.
+--------- beginning of kernel
+12-28 13:59:35.448     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 13:59:35.584  8017  8017 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 13:59:35.585  1633  1679 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:35.586  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:35.586  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:35.586   478   478 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 13:59:35.586  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:35.586  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:35.587  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:35.589  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:35.590  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:35.590  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:35.590  8017  8017 D AndroidRuntime: Shutting down VM
+12-28 13:59:35.596  1838  2240 I A       : NGA disabled due to not being eligible.
+12-28 13:59:35.614   360   374 W TransactionTracing: Could not find layer handle 0x72905fa93c90
+12-28 13:59:35.665  5968  6116 E WakeLock: DG:service ** IS FORCE-RELEASED ON TIMEOUT **
+12-28 13:59:35.711   478  2110 D OomAdjuster: Not killing cached processes
+12-28 13:59:36.453  1020  1020 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=994.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=252066, downTime=252066, deviceId=-1, source=0x1002, displayId=0, eventId=-597332321 }
+12-28 13:59:36.453  1020  1020 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=994.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=252066, downTime=252066, deviceId=-1, source=0x1002, displayId=0, eventId=-599463200 }
+12-28 13:59:36.455   478   478 D AutofillInlineSuggestionsRequestSession: onCreateInlineSuggestionsRequestLocked called: 1073741824@1468403334
+12-28 13:59:36.456  7944  7944 D CompatibilityChangeReporter: Compat change id reported: 163400105; UID 10174; state: ENABLED
+12-28 13:59:36.456  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-28 13:59:36.456  7944  7944 D InputMethodManager: showSoftInput() view=android.widget.EditText{3438ec9 VFED..CL. .F.P..ID 68,810-1012,923 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-28 13:59:36.458  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 13:59:36.459   478  2110 D AutofillInlineSuggestionsRequestSession: onInlineSuggestionsSessionInvalidated() called.
+12-28 13:59:36.463  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x11(Uri) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.eldabaa.oproom fieldId=-1 fieldName=null extras=null}, false)
+12-28 13:59:36.463  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 13:59:36.463  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 13:59:36.463   478  2110 D AutofillInlineSuggestionsRequestSession: onInlineSuggestionsRequest() received: InlineSuggestionsRequest { maxSuggestionCount = 9, inlinePresentationSpecs = [InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }, InlinePresentationSpec { minSize = 110x116, maxSize = 630x116, style = Bundle[mParcelledData.dataSize=2816] }], hostPackageName = com.google.android.inputmethod.latin, supportedLocales = [en_US], extras = Bundle[EMPTY_PARCEL], hostInputToken = android.os.BinderProxy@2bb79d7, hostDisplayId = 0, inlineTooltipPresentationSpec = null }
+12-28 13:59:36.464  1477  1477 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.465  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x11(Uri) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.eldabaa.oproom fieldId=-1 fieldName=null extras=null}, false)
+12-28 13:59:36.465  1477  1559 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.469  7944  7944 I AssistStructure: Flattened final assist data: 2164 bytes, containing 1 windows, 18 views
+12-28 13:59:36.470   478  2110 D AutofillSession: createPendingIntent for request 3
+12-28 13:59:36.471  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 13:59:36.473  1477  1477 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+12-28 13:59:36.475   478  2110 D ContentCapturePerUserService: Notified activity assist data for activity: Token{917cabe ActivityRecord{bdb671f u0 com.eldabaa.oproom/.MainActivity} t12}} without a session Id
+12-28 13:59:36.477  1477  1477 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 13:59:36.478  1477  1477 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x11(Uri) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.eldabaa.oproom fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-28 13:59:36.479  1477  1477 I Delight5Facilitator: Delight5Facilitator.initializeForIme():777 initializeForIme() : Locale = [en_US], layout = qwerty
+12-28 13:59:36.479  1477  1477 I Delight5Facilitator: Delight5Facilitator.resetDecoder():954 resetDecoder() : Locale = [en_US]
+12-28 13:59:36.483  1477  1477 I Delight5Decoder: Delight5DecoderWrapper.createOrResetDecoder():341 Decoder reset
+12-28 13:59:36.496  5916  5916 W AutofillChimeraService: Pending fill request while another request in the same session was triggered. [CONTEXT service_id=177 ]
+12-28 13:59:36.530  1477  1477 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():55 cancelShutdown()
+12-28 13:59:36.530  1477  1477 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():67 syncLanguagePacks()
+12-28 13:59:36.532  1477  1887 I MainLanguageModelLoader: MainLanguageModelLoader.call():145 Running LM loader for [en_US]
+12-28 13:59:36.532   478   478 D AutofillSession: clearPendingIntentLocked
+12-28 13:59:36.532   478   478 D AutofillInlineSuggestionsRequestSession: onInlineSuggestionsResponseLocked called for:1073741824@1468403334
+12-28 13:59:36.532   478   478 D AutofillInlineSuggestionsRequestSession: maybeNotifyFillUiEventLoked(): hasSuggestionToShow=false, mPreviousHasNonPinSuggestionShow=false
+12-28 13:59:36.532   478   478 D AutofillInlineSuggestionsRequestSession: Send inline response: 0
+12-28 13:59:36.533  1477  7336 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():205 maybeScheduleAutoPackDownloadForFallback()
+12-28 13:59:36.533  1477  7336 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():195 maybeScheduleAutoPackDownload() for language tag en-US
+12-28 13:59:36.533  1504  1504 V InlineSuggestionRenderService: handleDestroySuggestionViews called for 0:1468403334
+12-28 13:59:36.537  1477  1477 I LatinIme: LatinIme.updateEnableInlineSuggestionsOnDecoderSideFlags():1003 inline flag updated to:false
+12-28 13:59:36.538  1477  1887 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-840 delight
+12-28 13:59:36.538  1477  1562 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-28 13:59:36.539   478   501 D AutofillUI: destroySaveUiUiThread(): already destroyed
+12-28 13:59:36.539  1477  1884 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-28 13:59:36.540  1477  1887 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-28 13:59:36.540  1477  1887 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-28 13:59:36.540  1477  1887 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-28 13:59:36.540  1477  1477 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-28 13:59:36.541  1477  1887 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-28 13:59:36.545  1477  1562 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-28 13:59:36.545  1477  1477 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 354 height for app when screen height:2274, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1804
+12-28 13:59:36.547  1477  1887 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-28 13:59:36.547  1477  1561 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-28 13:59:36.548  1477  1477 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.548  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_OPTIONAL
+12-28 13:59:36.548  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-28 13:59:36.548  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+12-28 13:59:36.548  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-28 13:59:36.548  1477  1887 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-US delight
+12-28 13:59:36.548  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+12-28 13:59:36.548  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-28 13:59:36.548  1477  1477 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 354 height for app when screen height:2274, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1804
+12-28 13:59:36.549  1477  1477 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.553  1477  1561 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-28 13:59:36.553  1477  1887 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-28 13:59:36.553  1477  1887 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-28 13:59:36.553  1477  1562 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-28 13:59:36.553  1477  1887 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-28 13:59:36.554  1477  1887 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-28 13:59:36.554  1477  1887 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-28 13:59:36.554  1477  1477 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.554  1477  1884 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-28 13:59:36.554  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 1, version [2022102600]
+12-28 13:59:36.554  1477  1884 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-28 13:59:36.554  1477  1477 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.554  1477  1561 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-28 13:59:36.554  1477  1884 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-28 13:59:36.554  1477  1477 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 13:59:36.555  1477  1477 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 13:59:36.555  1477  1477 I AndroidIME: KeyboardViewManager.updateKeyboardBodyViewHolderPaddingBottom():604 Set finalPaddingBottom = 0 while keyboardBottomGapFromScreen = 0; navigationHeight = 126
+12-28 13:59:36.555  1477  1477 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 13:59:36.555  1477  1562 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-28 13:59:36.555  1477  1561 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-28 13:59:36.556  1477  1562 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-28 13:59:36.556  1477  1477 I AndroidIME: KeyboardViewManager.updateKeyboardBodyViewHolderPaddingBottom():604 Set finalPaddingBottom = 0 while keyboardBottomGapFromScreen = 0; navigationHeight = 126
+12-28 13:59:36.556  1477  1477 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 13:59:36.557  1477  1477 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+12-28 13:59:36.560   478  2110 D CoreBackPreview: Window{90b7792 u0 com.eldabaa.oproom/com.eldabaa.oproom.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@606746a, mPriority=0}
+12-28 13:59:36.569  1477  1887 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():392 updateLmAvailableState(): locale? en_US prevState? AVAILABLE
+12-28 13:59:36.570  1477  1887 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():428 updateLmAvailableState(): locale? en_US newState? AVAILABLE
+12-28 13:59:36.571  1477  1884 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-28 13:59:36.571  1477  1562 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-28 13:59:36.572  1477  1884 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-28 13:59:36.572  1477  1561 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-28 13:59:36.576  1477  1884 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-28 13:59:36.576  1477  1884 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-28 13:59:36.577  1477  1887 I Delight5Facilitator: BlocklistLoader.call():37 Running blocklist loader
+12-28 13:59:36.577  1477  1887 I Delight5Facilitator: ContactsLanguageModelLoader.call():35 Running contacts language model loader
+12-28 13:59:36.598  1477  1562 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-28 13:59:36.607  1477  1887 I Delight5Facilitator: ContactsLanguageModelLoader.call():47 Contacts language model is unloaded: preferences=false, deviceLocked=false
+12-28 13:59:36.607  1477  1887 I Delight5Facilitator: PersonalLanguageModelLoader.call():44 Running personal language model loader
+12-28 13:59:36.607  1477  1887 I Delight5Facilitator: UserHistoryLanguageModelLoader.call():82 Running user history language model loader
+12-28 13:59:36.608  1477  1887 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():117 Reading en_US emoji shortcuts
+12-28 13:59:36.646  1477  1477 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.647  1477  1477 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-28 13:59:36.647  1477  1477 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 13:59:36.657  7944  7944 D InsetsController: show(ime(), fromIme=true)
+12-28 13:59:36.659  1477  2160 E native  : E0000 00:00:1798466376.659048    2160 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-28 13:59:36.659  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():671 Loaded main LM 1.en
+12-28 13:59:36.659  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 7, version [n/a]
+12-28 13:59:36.660  1477  2160 I native  : I0000 00:00:1798466376.660099    2160 blocklist-assembly.cc:121] LoadBlocklist en
+12-28 13:59:36.660  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 7.en
+12-28 13:59:36.660  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 4, version [n/a]
+12-28 13:59:36.660  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 4.en
+12-28 13:59:36.661  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 3, version [n/a]
+12-28 13:59:36.661  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 3.en
+12-28 13:59:36.662  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():457 setKeyboardLayout()
+12-28 13:59:36.679  1477  1887 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():134 Read en_US emoji shortcuts successfully.
+12-28 13:59:36.709  1477  1884 I SP      : Sync for bundled_delight succeeded in 156 ms: no changes
+12-28 13:59:36.710  1477  1884 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 1 ms (0/1/0)
+12-28 13:59:36.710  1477  1884 I LmManager: LmManager$1.onSuccess():76 Bundled delight sync success
+12-28 13:59:36.710  1477  1884 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-28 13:59:36.737  5968  5968 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 13:59:36.740  5968  5968 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 13:59:36.746  5968  5968 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 13:59:36.750  1477  1477 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-28 13:59:36.753  1477  1884 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-28 13:59:36.753  5968  5968 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 13:59:36.754  1477  1884 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-28 13:59:36.754  1477  1884 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-28 13:59:36.755  5968  5968 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 13:59:36.756  1477  1884 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-28 13:59:36.756  1477  1884 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-28 13:59:36.761  5968  5968 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 13:59:36.764  1477  1887 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():63 1 emoji shortcut maps loaded.
+12-28 13:59:36.771  1477  1562 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-28 13:59:36.772  1477  1562 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-28 13:59:36.772  1477  1887 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():72 Finished loading emoji shortcuts
+12-28 13:59:36.774  1477  1887 I Delight5Facilitator: EmailLanguageModelLoader.call():30 Running email language model loader
+12-28 13:59:36.782  1477  1887 I Delight5Facilitator: KeyCorrectionTfliteModelLoader.call():29 Running Key Correction Tflite Model loader
+12-28 13:59:36.782  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 29, version [n/a]
+12-28 13:59:36.782  1477  2160 W Delight5Decoder: Delight5DecoderWrapper.getTimerTypeForLoadLanguageModule():800 Cannot find timer type for loading language model 29
+12-28 13:59:36.783  1477  1887 I Delight5Facilitator: RankingModelLoader.call():28 Running Ranking Model loader
+12-28 13:59:36.784  1477  2160 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 29.en
+12-28 13:59:36.790  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[10]
+12-28 13:59:36.790  1477  1488 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[10]
+12-28 13:59:36.803  1477  1884 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-28 13:59:36.804  1477  1561 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-28 13:59:36.804  1477  1884 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-28 13:59:36.804  1477  1561 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-28 13:59:36.805  1477  1561 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-28 13:59:36.805  1477  1561 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-28 13:59:36.807  1477  1887 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-28 13:59:36.807  1477  1887 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-28 13:59:36.807  1477  1887 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-28 13:59:36.839   756   812 D EGL_emulation: app_time_stats: avg=11029.50ms min=11029.50ms max=11029.50ms count=1
+12-28 13:59:36.841  1477  1884 I SuperDelight: SuperDelightMergingStrategy.merge():55 SuperDelightMergingStrategy#merge(): selected[[main_en_840_2022102600_1, main_en_us_2022101700_1]] synced[[main_en_840_2022102600_1]]
+12-28 13:59:36.842  1477  1884 I SP      : Sync for delight succeeded in 132 ms: no changes
+12-28 13:59:36.842  1477  1887 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-28 13:59:36.842  1477  1887 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-28 13:59:36.842  1477  1884 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-28 13:59:36.843  1477  1884 I SP      : Sync for bundled_delight succeeded in 88 ms: no changes
+12-28 13:59:36.843  1477  1884 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-28 13:59:36.843  1477  1884 I LmManager: LmManager$1.onSuccess():76 Bundled delight sync success
+12-28 13:59:36.844  1477  1887 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-28 13:59:36.844  1477  1562 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-28 13:59:36.844  1477  1562 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-28 13:59:36.844  1477  1562 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-28 13:59:36.844  1477  1561 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-28 13:59:36.844  1477  1561 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-28 13:59:36.862  1477  1887 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-28 13:59:37.968  7944  7960 D EGL_emulation: app_time_stats: avg=1271.43ms min=41.68ms max=6157.26ms count=6
+12-28 13:59:38.496   478   852 D InputDispatcher: Touch mode switch rejected, caller (pid=0, uid=10174) doesn't own the focused window nor none of the previously interacted window
+12-28 13:59:38.968  7944  7960 D EGL_emulation: app_time_stats: avg=500.06ms min=499.92ms max=500.20ms count=2
+12-28 13:59:40.373  7944  7960 D EGL_emulation: app_time_stats: avg=468.06ms min=404.96ms max=499.79ms count=3
+12-28 13:59:40.413  1477  2160 I native  : I0000 00:00:1798466380.413532    2160 input-context-store.cc:255] Ignoring stale client request for FetchSuggestions
+12-28 13:59:40.480  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 82<83, inputStateId=5, lastInputStateId=6
+12-28 13:59:40.520  1477  1477 W InputContextProxyV4: InputContextProxyV4.waitForDecoderResponse():1351 Timed out while waiting for suggestion fetch request.
+12-28 13:59:40.578  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 79<85, inputStateId=4, lastInputStateId=8
+12-28 13:59:40.621  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 84<86, inputStateId=7, lastInputStateId=8
+12-28 13:59:40.625  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-28 13:59:40.625  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-28 13:59:40.840  1477  2160 I native  : I0000 00:00:1798466380.840132    2160 input-context-store.cc:178] Ignoring stale client request for OverrideDecodedCandidates
+12-28 13:59:40.845  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 88<91, inputStateId=0, lastInputStateId=14
+12-28 13:59:40.901  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 90<93, inputStateId=13, lastInputStateId=16
+12-28 13:59:40.901  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 92<93, inputStateId=15, lastInputStateId=16
+12-28 13:59:41.044  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 96<102, inputStateId=19, lastInputStateId=20
+12-28 13:59:41.096  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 100<102, inputStateId=21, lastInputStateId=20
+12-28 13:59:41.099  1477  1477 W InputContextProxyV4: InputContextProxyV4.applyClientDiffInternal():897 Ignore [FetchSuggestions] diff due to stale request: 101<102, inputStateId=22, lastInputStateId=20
+12-28 13:59:41.287  1477  1477 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-28 13:59:41.293  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-28 13:59:41.293  1477  1477 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-28 13:59:41.617   478  1689 D OomAdjuster: Not killing cached processes
+12-28 13:59:41.802  7944  7960 D EGL_emulation: app_time_stats: avg=99.86ms min=11.84ms max=500.16ms count=14
+12-28 13:59:42.802  7944  7960 D EGL_emulation: app_time_stats: avg=499.97ms min=499.43ms max=500.51ms count=2
+12-28 13:59:44.101  8428  8428 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:44.104  8428  8428 I AndroidRuntime: Using default boot image
+12-28 13:59:44.104  8428  8428 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:44.105  8428  8428 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 13:59:44.105  8428  8428 I app_process: Using CollectorTypeCC GC.
+12-28 13:59:44.160  8428  8428 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 13:59:44.160  8428  8428 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+12-28 13:59:44.164  8428  8428 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:44.164  8428  8428 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-28 13:59:44.165  8428  8428 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567])
+12-28 13:59:44.175  8428  8428 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:59:44.179   478   478 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 13:59:44.180  8428  8442 V UiAutomation: Init UiAutomation@aeda4e7[id=6, flags=0]
+12-28 13:59:44.190  1633  2837 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:44.194  1838  2233 I A       : NGA disabled due to not being eligible.
+12-28 13:59:44.196  4937  4937 V SafetyCenterAccessibilityListener: accessibility event occurred, safety center feature not enabled.
+12-28 13:59:44.196  1633  2111 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:44.196  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:44.196  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:44.196  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:44.196  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:44.197  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:44.198  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:44.198  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:44.198  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:44.199  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:44.301  7944  7960 D EGL_emulation: app_time_stats: avg=499.70ms min=499.20ms max=499.97ms count=3
+12-28 13:59:44.802   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-28 13:59:44.802   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-28 13:59:44.802   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-28 13:59:44.999  2932  3550 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-28 13:59:45.082   149  7906 I keystore2: keystore2::watchdog: Watchdog thread idle -> terminating. Have a great day.
+12-28 13:59:45.184  8428  8428 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-28 13:59:45.186  1633  2111 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:45.186  8428  8428 D AndroidRuntime: Shutting down VM
+12-28 13:59:45.187  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:45.187  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:45.187  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:45.187  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:45.188  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:45.188  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:45.188  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:45.188  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:45.189  1838  2240 I A       : NGA disabled due to not being eligible.
+12-28 13:59:45.191   478   478 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 13:59:45.305  7944  7960 D EGL_emulation: app_time_stats: avg=501.70ms min=500.49ms max=502.91ms count=2
+12-28 13:59:46.801  7944  7960 D EGL_emulation: app_time_stats: avg=498.70ms min=496.43ms max=500.18ms count=3
+12-28 13:59:47.072  8444  8444 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:47.075  8444  8444 I AndroidRuntime: Using default boot image
+12-28 13:59:47.075  8444  8444 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:47.076  8444  8444 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 13:59:47.077  8444  8444 I app_process: Using CollectorTypeCC GC.
+12-28 13:59:47.135  8444  8444 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 13:59:47.135  8444  8444 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+12-28 13:59:47.139  8444  8444 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:47.139  8444  8444 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-28 13:59:47.140  8444  8444 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567])
+12-28 13:59:47.152  8444  8444 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:59:47.159  1633  2111 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:47.159   478   478 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 13:59:47.161  1633  2111 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:47.162  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:47.162  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:47.162  1838  2233 I A       : NGA disabled due to not being eligible.
+12-28 13:59:47.163  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:47.163  4937  4937 V SafetyCenterAccessibilityListener: accessibility event occurred, safety center feature not enabled.
+12-28 13:59:47.163  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:47.164  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:47.164  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:47.165  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:47.165  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:47.165  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:47.165  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:47.165  8444  8458 V UiAutomation: Init UiAutomation@290feb3[id=7, flags=0]
+12-28 13:59:47.165  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:47.166  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:47.166  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:47.166  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:47.166  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:47.166  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:47.204   478   860 D OomAdjuster: Not killing cached processes
+12-28 13:59:48.170  8444  8444 W AccessibilityNodeInfoDumper: Fetch time: 4ms
+12-28 13:59:48.172  8444  8444 D AndroidRuntime: Shutting down VM
+12-28 13:59:48.173  1633  1712 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 13:59:48.175  1838  2240 I A       : NGA disabled due to not being eligible.
+12-28 13:59:48.176  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:48.176  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:48.177  8444  8460 W app_process: Thread attaching while runtime is shutting down: binder:8444_3
+12-28 13:59:48.177  8444  8460 I AndroidRuntime: NOTE: attach of thread 'binder:8444_3' failed
+12-28 13:59:48.177  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 13:59:48.177  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 13:59:48.178  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:48.179  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:48.179   478   478 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 13:59:48.180  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 13:59:48.180  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 13:59:48.199   360   374 W TransactionTracing: Could not find layer handle 0x72905fa94d10
+12-28 13:59:48.305  7944  7960 D EGL_emulation: app_time_stats: avg=501.05ms min=499.47ms max=503.48ms count=3
+12-28 13:59:49.026  1020  1020 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=751.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=264640, downTime=264640, deviceId=-1, source=0x1002, displayId=0, eventId=-56313511 }
+12-28 13:59:49.027  1020  1020 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=751.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=264640, downTime=264640, deviceId=-1, source=0x1002, displayId=0, eventId=-859639055 }
+12-28 13:59:49.031  7944  7944 I OPROOM  : tap save · field=[http://10.0.2.2:8080/slow?k=test] len=32
+12-28 13:59:49.034  7944  7944 I OPROOM  : loadUrl=[http://10.0.2.2:8080/slow?k=test] len=32
+12-28 13:59:49.041  7944  7993 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-28 13:59:49.042   355   463 D AudioFlinger: mixer(0x7b32ab4259a0) throttle end: throttle time(35)
+12-28 13:59:49.043  7944  7993 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-28 13:59:49.047   478  1834 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10174; state: DISABLED
+12-28 13:59:49.058  7944  8467 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 13:59:49.063  7944  8467 D EGL_emulation: eglCreateContext: 0x7b6fb3a98590: maj 3 min 0 rcv 3
+12-28 13:59:49.064  7944  8467 D EGL_emulation: eglMakeCurrent: 0x7b6fb3a98590: ver 3 0 (tinfo 0x7b71d0a60100) (first time)
+12-28 13:59:49.082  7974  8002 I cr_LibraryLoader: Successfully loaded native library
+12-28 13:59:49.082  7974  8002 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-28 13:59:49.090  7974  8002 W SystemServiceRegistry: No service published for: uimode
+12-28 13:59:49.113  5916  5929 I FontLog : Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-28 13:59:49.113   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-28 13:59:49.113   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-28 13:59:49.114   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-28 13:59:49.114  5916  5929 I FontLog : Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-28 13:59:49.115  5916  5929 I FontLog : Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-28 13:59:49.125  5916  5929 I FontLog : Pulling font file for id = 10, cache size = 8 [CONTEXT service_id=132 ]
+12-28 13:59:49.126  5916  5929 I FontLog : Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-28 13:59:49.126  5916  5929 I FontLog : Query [name=Noto Color Emoji Compat&weight=400&besteffort=false] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-28 13:59:49.127  5916  5929 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-28 13:59:49.131  5916  5929 I FontLog : Pulling font file for id = 11, cache size = 7 [CONTEXT service_id=132 ]
+12-28 13:59:49.132  5916  5929 I FontLog : Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-28 13:59:49.133  5916  5929 I FontLog : Query [name=Google Sans&weight=400&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-28 13:59:49.133  5916  5929 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-28 13:59:49.134  5916  5929 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-28 13:59:49.137  5916  5929 I FontLog : Pulling font file for id = 12, cache size = 7 [CONTEXT service_id=132 ]
+12-28 13:59:49.138  5916  5929 I FontLog : Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-28 13:59:49.138  5916  5929 I FontLog : Query [name=Google Sans&weight=500&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-28 13:59:49.138  5916  5929 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-28 13:59:49.138  5916  5929 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-28 13:59:49.141  5916  5929 I FontLog : Pulling font file for id = 13, cache size = 8 [CONTEXT service_id=132 ]
+12-28 13:59:49.328  7944  7960 D EGL_emulation: app_time_stats: avg=341.26ms min=242.00ms max=496.71ms count=3
+12-28 13:59:49.336  7944  8467 D EGL_emulation: eglCreateContext: 0x7b6fb3a92950: maj 3 min 0 rcv 3
+12-28 13:59:49.408  7944  8467 D EGL_emulation: eglCreateContext: 0x7b6fb3a99190: maj 3 min 0 rcv 3
+12-28 13:59:50.652  7944  7960 D EGL_emulation: app_time_stats: avg=325.21ms min=13.55ms max=1248.79ms count=4
+12-28 13:59:52.058  7944  7960 D EGL_emulation: app_time_stats: avg=120.44ms min=17.26ms max=983.55ms count=11
+12-28 13:59:57.264   478   860 D OomAdjuster: Not killing cached processes
+12-28 13:59:59.504  1838  2874 I WorkerManager: dispose()
+12-28 13:59:59.504  1838  2874 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 14:00:00.007  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 14:00:00.007  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 14:00:00.007  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 14:00:00.008  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 14:00:00.010  5689  5689 W PeriodicJobReceiver: refresh periodic job from action=settings.intelligence.battery.action.PERIODIC_JOB_UPDATE
+12-28 14:00:00.014  5689  5689 W PeriodicJobManager: schedule next alarm job at Dec 28,2026 15:00:00
+12-28 14:00:00.028  1085  1085 D BatteryBroadcastReceiver: onReceive:settings.intelligence.battery.action.FETCH_BATTERY_USAGE_DATA
+12-28 14:00:00.031  1085  1132 D BatteryUsageLoaderService: loadUsageDataSafely() in the AsyncTask
+12-28 14:00:00.037   756   812 D EGL_emulation: app_time_stats: avg=27467.05ms min=27467.05ms max=27467.05ms count=1
+12-28 14:00:00.046  1085  1132 W PowerProfile: ambient.on is deprecated! Use ambient.on.display0 instead.
+12-28 14:00:00.046  1085  1132 W PowerProfile: screen.on is deprecated! Use screen.on.display0 instead.
+12-28 14:00:00.046  1085  1132 W PowerProfile: screen.full is deprecated! Use screen.full.display0 instead.
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x0, drain:0,RAT:DEFAULT
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x10000000, drain:IDLE,RAT:DEFAULT
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x20000000, drain:RX,RAT:DEFAULT
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x30000000, drain:TX,level:UNKNOWN(0x0)RAT:DEFAULT
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x31000000, drain:TX,level:UNKNOWN(0x1000000)RAT:DEFAULT
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x32000000, drain:TX,level:UNKNOWN(0x2000000)RAT:DEFAULT
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x33000000, drain:TX,level:UNKNOWN(0x3000000)RAT:DEFAULT
+12-28 14:00:00.046  1085  1132 W ModemPowerProfile: getAverageBatteryDrainMaH called with unexpected key: 0x34000000, drain:TX,level:UNKNOWN(0x4000000)RAT:DEFAULT
+12-28 14:00:00.047  1085  1132 W BatteryAppListPreferenceController: shouldShowBatteryAttributionList(): 0.1
+12-28 14:00:00.047  1085  1132 W BatteryUsageLoaderService: getBatteryEntryList() returns null or empty content
+12-28 14:00:00.047  1085  1132 D BatteryUsageLoaderService: getBatteryUsageStats() in 15/ms
+12-28 14:00:00.088  1085  1132 D DatabaseUtils: sendBatteryEntryData() size=1 in 41/ms
+12-28 14:00:02.113  1085  1085 I ndroid.settings: Explicit concurrent copying GC freed 4149(344KB) AllocSpace objects, 2(104KB) LOS objects, 24% free, 4003KB/5337KB, paused 28us,5us total 23.868ms
+12-28 14:00:02.121  1085  1085 I ndroid.settings: Explicit concurrent copying GC freed 557(65KB) AllocSpace objects, 0(0B) LOS objects, 24% free, 3987KB/5317KB, paused 8us,4us total 5.860ms
+12-28 14:00:02.121  1085  1085 W DatabaseUtils: invoke clearMemory()
+12-28 14:00:02.284   478  1689 D OomAdjuster: Not killing cached processes
+12-28 14:00:03.857  1431  6814 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.858  1431  1431 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.860  1431  1431 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.861  1431  1431 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-28 14:00:03.861  1431  1431 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.861  1431  1431 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.861  1431  1431 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.862  1431  1431 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #3 for com.android.voicemail.impl.ActivationTask@9e54937 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.865  1431  1431 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@9e54937 added [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.865  1431  1431 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4997 [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:03.865  1431  1431 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4997 millis [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:06.071   343   343 E android.hardware.power.stats@1.0-service-mock: Failed to getEnergyData
+12-28 14:00:07.075  7944  7960 D EGL_emulation: app_time_stats: avg=3001.51ms min=13.06ms max=14634.14ms count=5
+12-28 14:00:07.996   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-28 14:00:07.996   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-28 14:00:07.996   954  1241 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-28 14:00:08.867  1431  6814 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@9e54937 [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:08.867  1431  1431 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-28 14:00:08.868  1431  6814 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:08.872  1431  6814 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-28 14:00:08.872  1431  6814 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-28 14:00:08.872  1431  6814 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-28 14:00:08.877  1431  8486 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-28 14:00:08.877  1431  8486 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-28 14:00:08.884  1431  8486 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 14:00:08.884  1431  8486 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-28 14:00:08.884  1431  6814 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:08.885  1431  6814 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:08.885  1431  6814 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:08.886  1431  6814 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-28 14:00:08.886  1431  6814 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-28 14:00:08.893  1431  8486 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 14:00:08.893  1431  8486 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-28 14:00:08.895  1431  6814 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:08.897   982  1457 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 14:00:08.897   982  1457 D SmsNumberUtils: destAddr is not formatted.
+12-28 14:00:08.897   982  1457 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 14:00:08.900   478  1834 D OomAdjuster: Not killing cached processes
+12-28 14:00:08.901  1431  6814 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-28 14:00:08.905  1431  1431 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-28 14:00:12.115  8489  8489 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 14:00:12.124   127   127 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 14:00:12.125  8489  8490 I Gralloc4: mapper 4.x is not supported
+12-28 14:00:12.156  8489  8490 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 14:00:12.433  8492  8492 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 14:00:12.436  8492  8492 I AndroidRuntime: Using default boot image
+12-28 14:00:12.437  8492  8492 I AndroidRuntime: Leaving lock profiling enabled
+12-28 14:00:12.438  8492  8492 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 14:00:12.439  8492  8492 I app_process: Using CollectorTypeCC GC.
+12-28 14:00:12.514  8492  8492 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 14:00:12.514  8492  8492 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+12-28 14:00:12.519  8492  8492 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 14:00:12.519  8492  8492 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-28 14:00:12.521  8492  8492 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567])
+12-28 14:00:12.534  8492  8492 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 14:00:12.544  8492  8506 V UiAutomation: Init UiAutomation@4b68863[id=8, flags=0]
+12-28 14:00:12.547  1633  2111 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 14:00:12.558  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 14:00:12.559  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 14:00:12.559  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 14:00:12.560  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 14:00:12.560  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 14:00:12.561  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 14:00:12.562  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 14:00:12.563  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 14:00:12.586  1633  1712 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 14:00:12.587  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 14:00:12.587  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 14:00:12.592   478   478 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 14:00:12.593  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 14:00:12.593  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 14:00:12.594  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 14:00:12.594  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 14:00:12.594  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 14:00:12.595  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 14:00:12.595  4937  4937 V SafetyCenterAccessibilityListener: accessibility event occurred, safety center feature not enabled.
+12-28 14:00:12.607  1838  2242 I A       : NGA disabled due to not being eligible.
+12-28 14:00:13.612  1640  2197 W MediaProvider: isAppCloneUserPair for user 0: false
+12-28 14:00:13.618  8492  8492 W AccessibilityNodeInfoDumper: Fetch time: 18ms
+12-28 14:00:13.620  8492  8492 D AndroidRuntime: Shutting down VM
+12-28 14:00:13.623  1633  1712 I AiAiEcho: Settings cha with uri: content://settings/secure/accessibility_enabled
+12-28 14:00:13.624  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 14:00:13.624  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 14:00:13.624  1633  2006 I AiAiEcho: Predicting[0]: 
+12-28 14:00:13.624  1633  2006 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 14:00:13.625  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 14:00:13.625  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 14:00:13.625  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-28 14:00:13.625  1633  2006 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-28 14:00:13.627  1838  2235 I A       : NGA disabled due to not being eligible.
+12-28 14:00:13.630   478   478 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 14:00:13.668  5916  8477 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 289 [CONTEXT service_id=218 ]
+12-28 14:00:13.673  5916  7880 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 28 uptime_millis: 28 exec_start_elapsed_seconds: 289 [CONTEXT service_id=218 ]
+12-28 14:00:13.721  5916  8507 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService started execution. cause:5 exec_start_elapsed_seconds: 289 [CONTEXT service_id=218 ]
+12-28 14:00:13.721  5968  6113 I TelephonySpamChimeraSer: Running Telephony Spam Chimera Service [CONTEXT service_id=150 ]
+12-28 14:00:13.722  5968  6113 I TelephonySpamChimeraSer: Cleaning SIP Header local table of old entries [CONTEXT service_id=150 ]
+12-28 14:00:13.723  5968  6113 I SpamListSync: Call spam module disabled. Skipping cleaning cache sip header table. [CONTEXT service_id=150 ]
+12-28 14:00:13.723  5968  6113 I TelephonySpamChimeraSer: Syncing Call Spam List [CONTEXT service_id=150 ]
+12-28 14:00:13.724  5968  6113 I SpamListSync: SpamListSyncChimeraService.syncSpamList called with tag: telephonyspam.SpamListSyncOneOffTask, extras: Bundle[{SpamList Type=0, Action=1.0}] [CONTEXT service_id=150 ]
+12-28 14:00:13.724  5968  6113 I SpamListSync: Call spam module disabled. Skipping spam list syncing. [CONTEXT service_id=150 ]
+12-28 14:00:13.725  5916  7880 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService finished executing. cause:5 result: 1 elapsed_millis: 12 uptime_millis: 12 exec_start_elapsed_seconds: 289 [CONTEXT service_id=218 ]

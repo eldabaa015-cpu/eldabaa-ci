@@ -1,0 +1,24 @@
+12-28 13:59:28.783   478  1637 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 13:59:29.481   478   514 I ActivityManager: Start proc 7974:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.eldabaa.oproom/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 13:59:29.572  7974  7974 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-28 13:59:34.455  8017  8017 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:34.459  8017  8017 I AndroidRuntime: Using default boot image
+12-28 13:59:34.459  8017  8017 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:34.558  8017  8017 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:59:35.590  8017  8017 D AndroidRuntime: Shutting down VM
+12-28 13:59:44.101  8428  8428 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:44.104  8428  8428 I AndroidRuntime: Using default boot image
+12-28 13:59:44.104  8428  8428 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:44.175  8428  8428 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:59:45.186  8428  8428 D AndroidRuntime: Shutting down VM
+12-28 13:59:47.072  8444  8444 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 13:59:47.075  8444  8444 I AndroidRuntime: Using default boot image
+12-28 13:59:47.075  8444  8444 I AndroidRuntime: Leaving lock profiling enabled
+12-28 13:59:47.152  8444  8444 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 13:59:48.172  8444  8444 D AndroidRuntime: Shutting down VM
+12-28 13:59:48.177  8444  8460 I AndroidRuntime: NOTE: attach of thread 'binder:8444_3' failed
+12-28 14:00:12.433  8492  8492 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 14:00:12.436  8492  8492 I AndroidRuntime: Using default boot image
+12-28 14:00:12.437  8492  8492 I AndroidRuntime: Leaving lock profiling enabled
+12-28 14:00:12.534  8492  8492 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 14:00:13.620  8492  8492 D AndroidRuntime: Shutting down VM
