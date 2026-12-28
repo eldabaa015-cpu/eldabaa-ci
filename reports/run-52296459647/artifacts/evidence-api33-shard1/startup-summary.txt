@@ -1,0 +1,7 @@
+run1: splash_png=56183B content_at=not within 15ss sizes=54,54,54,54,54,54,53,53,53,53,53,53,53,53,53,53
+run2: splash_png=55565B content_at=not within 15ss sizes=54,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53
+run3: splash_png=54765B content_at=not within 15ss sizes=53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53
+run4: splash_png=55186B content_at=not within 15ss sizes=53,53,53,53,53,53,53,53,53,53,54,54,54,54,54,54
+run5: splash_png=55321B content_at=not within 15ss sizes=54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54
+activity_drawn: runs=5 avg=2474ms max=4535ms min=1371ms
+content_on_screen: not detected in any run within 15s
