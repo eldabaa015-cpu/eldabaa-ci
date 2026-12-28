@@ -1,0 +1,12 @@
+12-28 02:32:55.931   485  1074 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.eldabaa.oproom/.MainActivity} from uid 2000
+12-28 02:32:57.450   485   505 I ActivityTaskManager: Displayed com.eldabaa.oproom/.MainActivity: +1s514ms
+12-28 02:33:01.532  7096  7096 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:33:01.547  7096  7096 I AndroidRuntime: Using default boot image
+12-28 02:33:01.547  7096  7096 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:33:01.694  7096  7096 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:33:02.771  7096  7096 D AndroidRuntime: Shutting down VM
+12-28 02:33:12.428  7568  7568 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:33:12.430  7568  7568 I AndroidRuntime: Using default boot image
+12-28 02:33:12.430  7568  7568 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:33:12.491  7568  7568 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:33:13.504  7568  7568 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,1 @@
+||||||||Webpage not available|x+AAAAAElFTkSuQmCC|Webpage not available|The webpage at http://10.0.2.2:8080/slow?k=test could not be loaded because:|net::ERR_CONNECTION_REFUSED||⚠|اللوحة مش بترد|السيرفر مش راد دلوقتي. جرّب تاني بعد شوية.|إعادة المحاولة|تغيير اللينك|⚙|||
