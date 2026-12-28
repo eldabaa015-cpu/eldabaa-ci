@@ -40,8 +40,10 @@ maestro hierarchy > "$OUT/maestro-hierarchy-app.json" 2>&1 || true
 adb exec-out screencap -p > "$OUT/maestro-app-screen.png" 2>/dev/null
 
 log "running flow"
-maestro test flows/cashier-order.yaml --format junit --output "$OUT/maestro-junit.xml" > "$OUT/maestro-run.log" 2>&1
+FLOW="$(cd flows && pwd)/cashier-order.yaml"
+( cd "$OUT" && maestro test "$FLOW" --format junit --output maestro-junit.xml ) > "$OUT/maestro-run.log" 2>&1
 RC=$?
+ls -l "$OUT"/*.png 2>/dev/null | sed 's/^/shot: /' 
 tail -40 "$OUT/maestro-run.log"
 adb exec-out screencap -p > "$OUT/maestro-final.png" 2>/dev/null
 if [ $RC -eq 0 ]; then
