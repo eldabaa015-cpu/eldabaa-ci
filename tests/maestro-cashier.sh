@@ -31,10 +31,13 @@ export PATH="$HOME/maestro/bin:$PATH"
 maestro --version > "$OUT/maestro-version.txt" 2>&1
 record "maestro-install" PASS "$(cat "$OUT/maestro-version.txt" | head -1)" "$OUT/s0-installed.png"
 
-adb shell am force-stop "$(cat .pkg)"
-log "maestro hierarchy dump"
-maestro hierarchy > "$OUT/maestro-hierarchy.json" 2>&1 || true
-cp "$OUT/maestro-hierarchy.json" "$OUT/maestro-hierarchy-copy.json" 2>/dev/null || true
+PKG="$(cat .pkg)"
+adb shell am force-stop "$PKG"
+log "launch app, then dump hierarchy WITH the app in the foreground"
+adb shell am start -W -n "$PKG/$(cat .act)" > "$OUT/maestro-launch.log" 2>&1
+sleep 10
+maestro hierarchy > "$OUT/maestro-hierarchy-app.json" 2>&1 || true
+adb exec-out screencap -p > "$OUT/maestro-app-screen.png" 2>/dev/null
 
 log "running flow"
 maestro test flows/cashier-order.yaml --format junit --output "$OUT/maestro-junit.xml" > "$OUT/maestro-run.log" 2>&1
