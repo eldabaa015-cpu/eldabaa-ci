@@ -1,0 +1,13 @@
+# Cashier app — first smoke flow.
+# Goal of this run: prove the harness works on the real APK and capture the real UI tree
+# so the order flow can be written against actual labels, not guesses.
+appId: com.eldabaa.cashier
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 30000
+- takeScreenshot: 01-launch
+- assertVisible:
+    text: ".*"
+    optional: true
