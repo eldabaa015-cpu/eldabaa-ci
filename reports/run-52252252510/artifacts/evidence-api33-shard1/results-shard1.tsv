@@ -1,0 +1,2 @@
+maestro-install	PASS	Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.	evidence/s0-installed.png
+maestro-flow	PASS	flow passed (see maestro-run.log)	evidence/maestro-final.png

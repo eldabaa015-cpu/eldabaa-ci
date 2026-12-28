@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="1" failures="0" time="46.64" timestamp="2026-12-28T08:05:16">
+    <testcase id="cashier-order" name="cashier-order" classname="cashier-order" file="flows/cashier-order.yaml" time="46.628" timestamp="2026-12-28T08:05:16" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
