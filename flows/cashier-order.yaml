@@ -1,7 +1,7 @@
-# Cashier: open the app, go to the paste screen, type a phone number (ASCII works;
-# Arabic input is rejected by the Android input path), press analyze, then open the
-# manual-order screen. The app is a WebView with accessibility off (NAF="true"),
-# so every tap is a SCREEN POINT, not an element, and every step is screenshotted.
+# Cashier: open the app, go to the paste screen, put a real Arabic order on the
+# clipboard and PASTE it (no keyboard), close the keyboard, press "افهم الأوردر".
+# The app is a WebView with accessibility off (NAF="true"), so every tap is a
+# SCREEN POINT, not an element; each step is screenshotted as evidence.
 appId: com.eldabaa.cashier
 ---
 - launchApp
@@ -13,23 +13,18 @@ appId: com.eldabaa.cashier
 - waitForAnimationToEnd:
     timeout: 15000
 - takeScreenshot: 02-paste-screen
+- setClipboard: "العميل: محمد احمد 01000000000 المحافظة: الجيزة العنوان: 73 شارع الهرم عرض البيضة + البجعة 1300 شحن 100 اجمالي 1400"
 - tapOn:
     point: "50%,45%"
-- inputText: "01000000000"
+- waitForAnimationToEnd:
+    timeout: 4000
+- pasteText
 - hideKeyboard
 - waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: 03-typed-digits
+    timeout: 6000
+- takeScreenshot: 03-pasted
 - tapOn:
     point: "50%,72%"
 - waitForAnimationToEnd:
-    timeout: 25000
-- takeScreenshot: 04-analyze-result
-- back
-- waitForAnimationToEnd:
-    timeout: 8000
-- tapOn:
-    point: "50%,94%"
-- waitForAnimationToEnd:
-    timeout: 15000
-- takeScreenshot: 05-manual-order
+    timeout: 30000
+- takeScreenshot: 04-invoice
