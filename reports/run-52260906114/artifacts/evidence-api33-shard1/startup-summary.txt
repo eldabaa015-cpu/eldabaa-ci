@@ -1,0 +1,7 @@
+run1: splash_png=22766B content_at=2s sizes=22,89,243,243,243,243,243,243,243,243,243,243,243,243,243,243
+run2: splash_png=22599B content_at=3s sizes=22,22,93,243,243,243,243,243,243,243,243,243,243,243,243,1346
+run3: splash_png=21373B content_at=2s sizes=20,21,242,242,242,242,242,242,242,242,242,242,242,242,242,242
+run4: splash_png=21624B content_at=2s sizes=21,21,242,242,242,242,242,242,242,242,242,242,242,242,242,242
+run5: splash_png=21781B content_at=2s sizes=21,88,244,244,244,244,244,244,244,244,244,244,244,244,244,244
+activity_drawn: runs=5 avg=2138ms max=2936ms min=1347ms
+content_on_screen: runs=5/5 avg=2.2s max=3s min=2s

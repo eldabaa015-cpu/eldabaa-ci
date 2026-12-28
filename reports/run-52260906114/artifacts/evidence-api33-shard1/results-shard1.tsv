@@ -1,0 +1,1 @@
+startup-cold-5x	PASS	activity_drawn: runs=5 avg=2138ms max=2936ms min=1347ms content_on_screen: runs=5/5 avg=2.2s max=3s min=2s 	evidence/run5-t15.png
