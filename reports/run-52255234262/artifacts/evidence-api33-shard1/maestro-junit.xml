@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="1" failures="0" time="78.525" timestamp="2026-12-28T08:22:54">
+    <testcase id="cashier-order" name="cashier-order" classname="cashier-order" file="/home/runner/work/eldabaa-ci/eldabaa-ci/flows/cashier-order.yaml" time="78.51" timestamp="2026-12-28T08:22:54" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
