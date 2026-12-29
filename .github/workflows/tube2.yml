@@ -4,7 +4,9 @@ on:
     branches: [tube2]
     paths: ['tube2/**', '.github/workflows/tube2.yml']
   workflow_dispatch:
-concurrency: { group: tube2-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: tube2-${{ github.ref }}
+  cancel-in-progress: true
 defaults:
   run:
     working-directory: tube2
