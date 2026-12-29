@@ -1,0 +1,129 @@
+package eg.eldabaa.tube.ui
+
+import android.app.DownloadManager
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import android.widget.Toast
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
+import androidx.media3.ui.PlayerView
+import eg.eldabaa.tube.data.Store
+import eg.eldabaa.tube.net.Extractor
+import eg.eldabaa.tube.net.Playable
+import eg.eldabaa.tube.net.VideoItem
+import kotlinx.coroutines.launch
+
+/** المشغّل غامق دايمًا. التحكم كله على الفيديو ومرة واحدة، وبيختفي بعد 3 ثواني. */
+@OptIn(UnstableApi::class)
+@Composable
+fun PlayerScreen(
+    controller: MediaController?,
+    video: VideoItem,
+    store: Store,
+    fullscreen: Boolean,
+    onFullscreen: (Boolean) -> Unit,
+    onOpen: (VideoItem) -> Unit,
+    onPip: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var details by remember(video.url) { mutableStateOf<Playable?>(null) }
+    var error by remember(video.url) { mutableStateOf<String?>(null) }
+    var later by remember(video.url) { mutableStateOf(store.isLater(video.url)) }
+
+    LaunchedEffect(video.url) {
+        runCatching { Extractor.load(video.url) }.onSuccess { details = it }
+            .onFailure { android.util.Log.e("Player", "details", it) }
+    }
+    DisposableEffect(controller) {
+        val l = object : Player.Listener {
+            override fun onPlayerError(e: PlaybackException) { error = arabicError(e) }
+            override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_READY) error = null }
+        }
+        controller?.addListener(l)
+        onDispose { controller?.removeListener(l) }
+    }
+
+    Column(Modifier.fillMaxSize().background(TubeColors.PlayerBg)) {
+        Box(if (fullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize().testTag("player"),
+                factory = { c ->
+                    PlayerView(c).apply {
+                        setShowNextButton(true); setShowPreviousButton(true)
+                        controllerShowTimeoutMs = 3000
+                        controllerAutoShow = true
+                        setFullscreenButtonClickListener { onFullscreen(it) }
+                    }
+                },
+                update = { it.player = controller },
+            )
+            error?.let { msg ->
+                Column(Modifier.align(androidx.compose.ui.Alignment.Center).background(Color(0xCC000000)).padding(16.dp)) {
+                    Text(msg, color = Color.White)
+                    TextButton(onClick = { error = null; controller?.prepare(); controller?.play() }) { Text("حاول تاني") }
+                }
+            }
+        }
+        if (fullscreen) return@Column
+        Text(details?.title ?: video.title, color = Color.White, fontSize = 17.sp, maxLines = 2,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(12.dp, 10.dp, 12.dp, 2.dp))
+        Text(listOf(details?.channel ?: video.channel, Fmt.duration(details?.durationSec ?: video.durationSec)).filter { it.isNotBlank() }.joinToString(" • "),
+            color = Color(0xFFB8C4C2), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp))
+        Row(Modifier.padding(8.dp)) {
+            OutlinedButton(onClick = { store.toggleLater(video); later = store.isLater(video.url) }, modifier = Modifier.padding(4.dp)) {
+                Text(if (later) "محفوظ لاحقًا" else "شاهد لاحقًا", color = Color.White)
+            }
+            OutlinedButton(onClick = {
+                scope.launch {
+                    val p = details ?: runCatching { Extractor.load(video.url) }.getOrNull()
+                    val url = p?.muxedUrl
+                    if (url == null) Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show()
+                    else enqueueDownload(ctx, url, p.title)
+                }
+            }, modifier = Modifier.padding(4.dp)) { Text("تحميل", color = Color.White) }
+            OutlinedButton(onClick = onPip, modifier = Modifier.padding(4.dp)) { Text("نافذة صغيرة", color = Color.White) }
+        }
+        Text("التالي", color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 12.dp))
+        LazyColumn(Modifier.weight(1f)) {
+            items(details?.related.orEmpty(), key = { it.url }) { v -> VideoRow(v, dark = true) { onOpen(v) } }
+        }
+    }
+}
+
+fun arabicError(e: PlaybackException): String = when (e.errorCode) {
+    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "النت فصل. أول ما يرجع دوس «حاول تاني»."
+    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "يوتيوب رفض الرابط. دوس «حاول تاني» وهنجيب رابط جديد."
+    PlaybackException.ERROR_CODE_DECODING_FAILED,
+    PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> "التليفون مش قادر يشغّل الجودة دي."
+    else -> "الفيديو ما اشتغلش (${e.errorCodeName}). دوس «حاول تاني»."
+}
+
+private fun enqueueDownload(ctx: Context, url: String, title: String) {
+    val safe = title.replace(Regex("""[\\/:*?"<>|]"""), " ").take(80).trim().ifEmpty { "فيديو" }
+    val req = DownloadManager.Request(Uri.parse(url))
+        .setTitle(title)
+        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "EldabaaTube/$safe.mp4")
+    (ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
+    Toast.makeText(ctx, "التحميل بدأ، هتلاقيه في التنزيلات", Toast.LENGTH_SHORT).show()
+}

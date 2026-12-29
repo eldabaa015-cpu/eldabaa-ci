@@ -1,0 +1,153 @@
+package eg.eldabaa.tube
+
+import android.Manifest
+import android.app.PictureInPictureParams
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.util.Rational
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.MoreExecutors
+import eg.eldabaa.tube.core.VideoLinks
+import eg.eldabaa.tube.data.Store
+import eg.eldabaa.tube.net.VideoItem
+import eg.eldabaa.tube.player.PlaybackService
+import eg.eldabaa.tube.ui.*
+
+class MainActivity : ComponentActivity() {
+    private var controller by mutableStateOf<MediaController?>(null)
+    private var current by mutableStateOf<VideoItem?>(null)
+    private var fullscreen by mutableStateOf(false)
+    private var voiceText by mutableStateOf<String?>(null)
+    private var pendingStartMs = 0L
+
+    private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        voiceText = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+    }
+    private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val store = Store.get(this)
+        if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+        handleIntent(intent)
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                TubeTheme {
+                    var tab by rememberSaveable { mutableIntStateOf(0) }
+                    val playing = current
+                    BackHandler(enabled = playing != null) { if (fullscreen) setFull(false) else current = null }
+                    if (playing != null) {
+                        PlayerScreen(controller, playing, store, fullscreen, ::setFull, ::open, ::enterPip)
+                    } else Scaffold(bottomBar = {
+                        NavigationBar {
+                            NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text("الرئيسية") })
+                            NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Filled.VideoLibrary, null) }, label = { Text("مكتبتي") })
+                            NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("الإعدادات") })
+                        }
+                    }) { pad ->
+                        Box(Modifier.padding(pad)) {
+                            when (tab) {
+                                0 -> HomeScreen(store, ::open, ::askVoice, voiceText)
+                                1 -> LibraryScreen(store, ::open)
+                                else -> SettingsScreen()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
+        val f = MediaController.Builder(this, token).buildAsync()
+        f.addListener({ controller = runCatching { f.get() }.getOrNull(); current?.let { if (controller?.currentMediaItem?.mediaId != it.url) play(it) } }, MoreExecutors.directExecutor())
+    }
+
+    override fun onStop() {
+        super.onStop()
+        controller?.release(); controller = null  // الخدمة نفسها بتفضل شغالة في الخلفية
+    }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleIntent(intent) }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (current != null && controller?.isPlaying == true) enterPip()
+    }
+
+    private fun handleIntent(i: Intent?) {
+        val text = when (i?.action) {
+            Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_VIEW -> i.dataString
+            else -> null
+        } ?: return
+        val link = VideoLinks.fromShareText(text) ?: return
+        if (link.youtubeId == null) return
+        pendingStartMs = link.startSec * 1000
+        open(VideoItem(link.url, "", "", 0, -1, null, link.isShort))
+    }
+
+    private fun open(v: VideoItem) {
+        current = v
+        Store.get(this).watched(v)
+        play(v)
+    }
+
+    /** بيبدأ فورًا بالصوت الأصلي: مفيش أي انتظار لشيل الموسيقى (قاعدة 18). */
+    private fun play(v: VideoItem) {
+        val c = controller ?: return
+        val item = MediaItem.Builder().setMediaId(v.url)
+            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse(v.url)).build())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(v.title).setArtist(v.channel).build())
+            .build()
+        c.setMediaItem(item, pendingStartMs); pendingStartMs = 0
+        c.prepare(); c.play()
+    }
+
+    private fun setFull(on: Boolean) {
+        fullscreen = on
+        requestedOrientation = if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        val ic = WindowCompat.getInsetsController(window, window.decorView)
+        if (on) { ic.hide(WindowInsetsCompat.Type.systemBars()); ic.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
+        else ic.show(WindowInsetsCompat.Type.systemBars())
+    }
+
+    private fun enterPip() {
+        runCatching { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }
+    }
+
+    private fun askVoice() {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG")
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "قول اللي عايز تدوّر عليه")
+        runCatching { voice.launch(i) }
+    }
+}

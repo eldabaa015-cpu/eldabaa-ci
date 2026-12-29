@@ -1,0 +1,79 @@
+name: الضبع تيوب 2 - بناء وتجربة
+on:
+  push:
+    branches: [tube2]
+    paths: ['tube2/**', '.github/workflows/tube2.yml']
+  workflow_dispatch:
+concurrency: { group: tube2-${{ github.ref }}, cancel-in-progress: true }
+defaults:
+  run:
+    working-directory: tube2
+
+jobs:
+  core:
+    name: قلب البرنامج (100 ألف حالة لكل جزء)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { build-root-directory: tube2 }
+      - run: ./gradlew :core:test -Dfuzz.n=100000 --no-daemon
+      - if: always()
+        run: grep -h -o 'RESULT[^<]*' core/build/test-results/test/*.xml | tee -a "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: بناء الـAPK + فحص العربي
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { build-root-directory: tube2 }
+      - run: ./gradlew :app:assembleDebug :app:testDebugUnitTest --no-daemon
+      - if: always()
+        run: |
+          grep -h -o 'RESULT[^<]*' app/build/test-results/testDebugUnitTest/*.xml | tee -a "$GITHUB_STEP_SUMMARY" || true
+          ls -la app/build/outputs/apk/debug/ | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with: { name: tube-debug-apk, path: tube2/app/build/outputs/apk/debug/*.apk, retention-days: 14 }
+
+  emulator:
+    name: تجربة على تليفون افتراضي (أندرويد 14)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { build-root-directory: tube2 }
+      - name: تشغيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: tube2
+          script: |
+            adb logcat -c
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon || (adb logcat -d > logcat.txt; exit 1)
+            adb logcat -d -s TUBE_RESULT > results.txt || true
+      - if: always()
+        run: |
+          cat results.txt 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true
+          find app/build/outputs/androidTest-results -name '*.xml' -exec grep -h -o '<testcase [^>]*' {} \; | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: emulator-reports, path: "tube2/app/build/reports/androidTests\ntube2/logcat.txt\ntube2/results.txt", retention-days: 14 }

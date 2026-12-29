@@ -1,0 +1,109 @@
+package eg.eldabaa.tube.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.eldabaa.tube.BuildConfig
+import eg.eldabaa.tube.data.Store
+import eg.eldabaa.tube.net.Extractor
+import eg.eldabaa.tube.net.VideoItem
+import kotlinx.coroutines.launch
+
+private val SUGGESTIONS = listOf("أناشيد من غير موسيقى", "قصايد", "صفير البلبل", "قصة شفيقة ومتولي", "حفني أحمد حسن", "ابتهالات")
+
+/** الرئيسية: بحث أصلي جوه التطبيق (مفيش صفحة يوتيوب ولا إعلانات). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun HomeScreen(store: Store, onOpen: (VideoItem) -> Unit, voice: () -> Unit, voiceText: String?) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val history by store.searchHistory.collectAsState()
+
+    fun run(q: String) {
+        val t = q.trim(); if (t.isEmpty()) return
+        query = t; store.searched(t); loading = true; error = null
+        scope.launch {
+            runCatching { Extractor.search(t) }
+                .onSuccess { results = it; if (it.isEmpty()) error = "مفيش نتايج للبحث ده" }
+                .onFailure { error = "البحث ما اشتغلش: اتأكد من النت وحاول تاني" ; android.util.Log.e("Home", "search", it) }
+            loading = false
+        }
+    }
+    LaunchedEffect(voiceText) { voiceText?.let { run(it) } }
+
+    Column(Modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = query, onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("search"),
+            placeholder = { Text("دوّر على فيديو") }, singleLine = true,
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث") },
+            trailingIcon = {
+                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "امسح") }
+                else TextButton(onClick = voice) { Text("بالصوت") }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { run(query) }),
+        )
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }
+        if (results.isEmpty() && !loading) {
+            Text("اقتراحات", fontSize = 17.sp, modifier = Modifier.padding(horizontal = 12.dp))
+            FlowRow(Modifier.padding(8.dp)) {
+                SUGGESTIONS.forEach { s -> AssistChip(onClick = { run(s) }, label = { Text(s) }, modifier = Modifier.padding(4.dp)) }
+            }
+            if (history.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                    Text("سجل البحث", fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { store.clearSearches() }) { Text("امسح السجل") }
+                }
+                LazyColumn { items(history) { h -> TextButton(onClick = { run(h) }, modifier = Modifier.fillMaxWidth()) { Text(h, modifier = Modifier.fillMaxWidth()) } } }
+            }
+        } else {
+            LazyColumn(Modifier.testTag("results")) { items(results, key = { it.url }) { v -> VideoRow(v) { onOpen(v) } } }
+        }
+    }
+}
+
+@Composable
+fun LibraryScreen(store: Store, onOpen: (VideoItem) -> Unit) {
+    val later by store.watchLater.collectAsState()
+    val hist by store.watchHistory.collectAsState()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        TabRow(selectedTabIndex = tab) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("شاهد لاحقًا (${later.size})") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("اتفرجت عليه (${hist.size})") })
+        }
+        val list = if (tab == 0) later else hist
+        if (list.isEmpty()) Text(if (tab == 0) "لسه مفيش فيديوهات محفوظة" else "لسه ما اتفرجتش على حاجة", modifier = Modifier.padding(16.dp))
+        LazyColumn { items(list, key = { it.url }) { v -> VideoRow(v) { onOpen(v) } } }
+        if (tab == 1 && hist.isNotEmpty()) TextButton(onClick = { store.clearHistory() }, modifier = Modifier.padding(8.dp)) { Text("امسح السجل") }
+    }
+}
+
+@Composable
+fun SettingsScreen() {
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("الإعدادات", fontSize = 20.sp)
+        Spacer(Modifier.height(12.dp))
+        Text("رقم النسخة: ${BuildConfig.VERSION_NAME}")
+        Text("التحديثات: هتبقى هنا مع أول نسخة موقّعة")
+        Spacer(Modifier.height(12.dp))
+        Text("شيل الموسيقى: بيشتغل لما سيرفر الصوت يتنقل على اتصال آمن")
+    }
+}
