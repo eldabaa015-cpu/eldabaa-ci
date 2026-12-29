@@ -45,7 +45,13 @@ class PlaybackTest {
         return c!!
     }
 
-    private fun <T> main(block: () -> T): T { var r: T? = null; inst.runOnMainSync { r = block() }; @Suppress("UNCHECKED_CAST") return r as T }
+    private fun <T> main(block: () -> T): T {
+        val box = arrayOfNulls<Any>(1)
+        inst.runOnMainSync { box[0] = block() }
+        @Suppress("UNCHECKED_CAST")
+        val r = box[0] as T
+        return r
+    }
 
     @Test fun startsWithin4sAndKeepsPlaying_20runs() {
         val file = wav(30)
