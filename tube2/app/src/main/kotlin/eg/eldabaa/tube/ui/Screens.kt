@@ -34,6 +34,16 @@ fun HomeScreen(store: Store, onOpen: (VideoItem) -> Unit, voice: () -> Unit, voi
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val history by store.searchHistory.collectAsState()
+    val watched by store.watchHistory.collectAsState()
+    var feed by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
+    // «مقترح ليك»: اللي بعد آخر 3 فيديوهات اتفرجت عليها، بالدور ومن غير تكرار ولا اللي اتشاف
+    LaunchedEffect(watched.take(3).map { it.url }) {
+        val seeds = watched.take(3)
+        if (seeds.isEmpty()) return@LaunchedEffect
+        val lists = seeds.mapNotNull { runCatching { Extractor.load(it.url).related }.getOrNull() }
+        val byUrl = lists.flatten().associateBy { it.url }
+        feed = eg.eldabaa.tube.core.Feed.merge(lists.map { l -> l.map { it.url } }, watched.map { it.url }.toSet(), 40).mapNotNull { byUrl[it] }
+    }
 
     fun run(q: String) {
         val t = q.trim(); if (t.isEmpty()) return
@@ -62,7 +72,10 @@ fun HomeScreen(store: Store, onOpen: (VideoItem) -> Unit, voice: () -> Unit, voi
         )
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }
-        if (results.isEmpty() && !loading) {
+        if (results.isEmpty() && !loading && feed.isNotEmpty() && query.isEmpty()) {
+            Text("مقترح ليك", fontSize = 17.sp, modifier = Modifier.padding(horizontal = 12.dp))
+            LazyColumn(Modifier.testTag("feed")) { items(feed, key = { it.url }) { v -> VideoRow(v) { onOpen(v) } } }
+        } else if (results.isEmpty() && !loading) {
             Text("اقتراحات", fontSize = 17.sp, modifier = Modifier.padding(horizontal = 12.dp))
             FlowRow(Modifier.padding(8.dp)) {
                 SUGGESTIONS.forEach { s -> AssistChip(onClick = { run(s) }, label = { Text(s) }, modifier = Modifier.padding(4.dp)) }
@@ -103,6 +116,15 @@ fun SettingsScreen() {
         Text("الإعدادات", fontSize = 20.sp)
         Spacer(Modifier.height(12.dp))
         Text("رقم النسخة: ${BuildConfig.VERSION_NAME}")
+        Spacer(Modifier.height(12.dp))
+        val maxH by eg.eldabaa.tube.data.AppSettings.maxHeight.collectAsState()
+        Text("أعلى جودة للتشغيل", fontSize = 16.sp)
+        Row {
+            eg.eldabaa.tube.data.AppSettings.choices.forEach { h ->
+                FilterChip(selected = maxH == h, onClick = { eg.eldabaa.tube.data.AppSettings.setMaxHeight(h) },
+                    label = { Text("${h}p") }, modifier = Modifier.padding(4.dp).testTag("q$h"))
+            }
+        }
         Text("التحديثات: هتبقى هنا مع أول نسخة موقّعة")
         Spacer(Modifier.height(12.dp))
         val pure by eg.eldabaa.tube.pure.PureEngine.status.collectAsState()

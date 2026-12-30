@@ -77,6 +77,9 @@ object PureEngine {
     }
 
     /** الملف القديم بيتقفل بعد ثانيتين (لو المشغّل لسه بيقرا منه آخر حتة) عشان مايفضلش مفتوح. */
+    /** الصوت النقي الكامل للفيديو ده لو خلص (للتحميل من غير موسيقى). */
+    fun completeFor(key: String): Track? = track?.takeIf { it.key == key && it.complete }
+
     private fun retire(t: Track?) { if (t != null) scope.launch { delay(2000); t.close() } }
 
     private fun start(key: String, source: String) {
@@ -109,7 +112,7 @@ object PureEngine {
             val f = finalFile(sha); if (!m.optBoolean("complete") || !f.exists()) return false
             val frames = m.getInt("frames")
             f.setLastModified(System.currentTimeMillis())
-            track = Track(RandomAccessFile(f, "r").channel, frames).also { it.publish(longArrayOf(0, frames.toLong())); it.complete = true }
+            track = Track(RandomAccessFile(f, "r").channel, frames, f, key).also { it.publish(longArrayOf(0, frames.toLong())); it.complete = true }
             firstReadyMs = (System.nanoTime() - t0) / 1_000_000; doneMs = firstReadyMs
             _status.value = Status(on = true, working = false, percent = 100)
             return true
@@ -133,7 +136,7 @@ object PureEngine {
         val part = File(d, "$sha.part")
         val raf = RandomAccessFile(part, "rw").apply { setLength(total44.toLong() * 4) }
         val out = raf.channel
-        val t = Track(out, total44); track = t
+        val t = Track(out, total44, part, key); track = t
         val inCh = RandomAccessFile(pcm, "r").channel
         var ok = false
         val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
@@ -165,7 +168,7 @@ object PureEngine {
         }
         doneMs = (System.nanoTime() - t0) / 1_000_000
         out.force(false)
-        part.renameTo(finalFile(sha))
+        part.renameTo(finalFile(sha)); t.file = finalFile(sha)
         metaFile(sha).writeText(JSONObject().put("frames", total44).put("complete", true).put("model", "spleeter2-fp16").toString())
         t.complete = true
         _status.value = Status(on = true, working = false, percent = 100)
@@ -238,7 +241,7 @@ object PureEngine {
     }
 
     /** الصوت النقي لفيديو واحد: 44100 ستيريو 16 بت، ومعاه الأجزاء الجاهزة. */
-    class Track(private val ch: FileChannel, val frames: Int) {
+    class Track(private val ch: FileChannel, val frames: Int, @Volatile var file: File, val key: String) {
         @Volatile private var ranges = LongArray(0)
         @Volatile var complete = false
         fun publish(r: LongArray) { ranges = r }

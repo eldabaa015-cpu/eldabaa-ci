@@ -41,4 +41,23 @@ class DownloadMuxTest {
         }
         Log.i("TUBE_RESULT", "hd download mux: 20/20 ok (video+audio tracks, 3 s), times ms max=${times.max()}")
     }
+
+    /** تحميل من غير موسيقى: الصوت النقي (PCM) بيتحول AAC ويتلزق على الفيديو. */
+    @Test fun pureAudioToAacAndVideoWithoutMusic() {
+        val rate = 44100; val frames = 3 * rate
+        val pcm = File(ctx.cacheDir, "pure-test.pcm")
+        val bb = java.nio.ByteBuffer.allocate(frames * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        for (k in 0 until frames) { val s = (kotlin.math.sin(2 * Math.PI * 300 * k / rate) * 9000).toInt().toShort(); bb.putShort(s).putShort(s) }
+        pcm.writeBytes(bb.array())
+        val m4a = File(ctx.cacheDir, "pure-test.m4a")
+        val t0 = System.nanoTime(); eg.eldabaa.tube.pure.AacEncoder.encode(pcm, frames, m4a); val encMs = (System.nanoTime() - t0) / 1_000_000
+        val dA = MediaMetadataRetriever().run { setDataSource(m4a.path); val d = extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong(); release(); d }
+        assertTrue("مدة الصوت النقي غلط ($dA ms)", dA in 2800..3300)
+        val out = File(ctx.cacheDir, "video-no-music.mp4")
+        HdDownload.mux(asset("video-only.mp4"), m4a, out)
+        val ex = MediaExtractor(); ex.setDataSource(out.path)
+        val mimes = (0 until ex.trackCount).map { ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME)!! }; ex.release()
+        assertTrue("الفيديو من غير موسيقى ناقص: $mimes", mimes.any { it.startsWith("video/") } && mimes.contains("audio/mp4a-latm"))
+        Log.i("TUBE_RESULT", "download without music: pure pcm -> aac ${m4a.length()} bytes in ${encMs} ms, duration ${dA} ms, muxed tracks=$mimes")
+    }
 }

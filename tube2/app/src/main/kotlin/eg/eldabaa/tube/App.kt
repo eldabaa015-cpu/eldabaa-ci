@@ -11,6 +11,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         PureEngine.init(this)
+        eg.eldabaa.tube.data.AppSettings.init(this)
         NewPipe.init(OkDownloader.instance, Localization("ar", "EG"), ContentCountry("EG"))
     }
 }

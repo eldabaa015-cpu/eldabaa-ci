@@ -65,6 +65,7 @@ fun PlayerScreen(
     val pure by PureEngine.status.collectAsState()
     val downloads by HdDownload.progress.collectAsState()
     val dlPercent = downloads[video.url]
+    var dlMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(video.url) {
         runCatching { Extractor.load(video.url) }.onSuccess { p ->
@@ -109,6 +110,11 @@ fun PlayerScreen(
             if (!controlsVisible && !ended) {
                 VideoGestures(
                     controller = controller,
+                    onSwipe = if (video.isShort || (details?.durationSec ?: 0L) in 1L..61L) { up ->
+                        // الشورتس: لفوق = اللي بعده، لتحت = اللي قبله
+                        if (up) (details?.related?.firstOrNull { it.isShort } ?: details?.related?.firstOrNull())?.let(onOpen)
+                        else store.watchHistory.value.getOrNull(1)?.let(onOpen)
+                    } else null,
                     onSingleTap = { playerView?.showController() },
                     scale = scale,
                     onTransform = { z, x, y ->
@@ -155,21 +161,38 @@ fun PlayerScreen(
             OutlinedButton(onClick = { store.toggleLater(video); later = store.isLater(video.url) }, modifier = Modifier.padding(4.dp)) {
                 Text(if (later) "محفوظ لاحقًا" else "شاهد لاحقًا", color = Color.White)
             }
-            OutlinedButton(onClick = {
-                if (dlPercent != null) return@OutlinedButton
-                scope.launch {
-                    val p = details ?: runCatching { Extractor.load(video.url) }.getOrNull()
-                    val v = p?.dlVideoUrl; val a = p?.dlAudioUrl
-                    if (p != null && v != null && a != null) {
-                        HdDownload.enqueue(ctx, video.url, v, a, p.title, p.dlHeight)
-                        Toast.makeText(ctx, "التحميل بدأ بجودة ${p.dlHeight}p", Toast.LENGTH_SHORT).show()
-                    } else {
-                        val url = p?.muxedUrl
-                        if (url == null) Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show()
-                        else enqueueDownload(ctx, url, p.title)
+            Box {
+                OutlinedButton(onClick = { if (dlPercent == null) dlMenu = true }, modifier = Modifier.padding(4.dp).testTag("download")) {
+                    Text(dlPercent?.let { "بيتحمل $it%" } ?: "تحميل", color = Color.White)
+                }
+                // زي سناب تيوب: فيديو أو صوت بس، ولو الموسيقى اتشالت: من غير موسيقى كمان
+                DropdownMenu(expanded = dlMenu, onDismissRequest = { dlMenu = false }) {
+                    val pureTrack = PureEngine.completeFor(video.url)
+                    HdDownload.Kind.entries.forEach { kind ->
+                        val needsPure = kind == HdDownload.Kind.VIDEO_PURE || kind == HdDownload.Kind.AUDIO_PURE
+                        DropdownMenuItem(
+                            text = { Text(if (needsPure && pureTrack == null) "${kind.label} (شغّل «شيل الموسيقى» الأول)" else kind.label) },
+                            enabled = !needsPure || pureTrack != null,
+                            modifier = Modifier.testTag("dl_${kind.name}"),
+                            onClick = {
+                                dlMenu = false
+                                scope.launch {
+                                    val p = details ?: runCatching { Extractor.load(video.url) }.getOrNull()
+                                    if (p == null) { Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show(); return@launch }
+                                    val v = p.dlVideoUrl ?: p.muxedUrl; val a = p.dlAudioUrl ?: p.audioUrl
+                                    val needVideo = kind == HdDownload.Kind.VIDEO || kind == HdDownload.Kind.VIDEO_PURE
+                                    if ((needVideo && v == null) || (kind == HdDownload.Kind.AUDIO && a == null)) {
+                                        Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show(); return@launch
+                                    }
+                                    if (kind == HdDownload.Kind.VIDEO && p.dlVideoUrl == null) { enqueueDownload(ctx, p.muxedUrl!!, p.title); return@launch }
+                                    HdDownload.enqueue(ctx, video.url, kind, v, a, p.title, if (p.dlVideoUrl != null) p.dlHeight else 360, pureTrack)
+                                    Toast.makeText(ctx, "التحميل بدأ: ${kind.label}", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
                     }
                 }
-            }, modifier = Modifier.padding(4.dp).testTag("download")) { Text(dlPercent?.let { "بيتحمل $it%" } ?: "تحميل", color = Color.White) }
+            }
             OutlinedButton(onClick = onPip, modifier = Modifier.padding(4.dp)) { Text("نافذة صغيرة", color = Color.White) }
         }
         pure.error?.let { Text(it, color = Color(0xFFFFB4A9), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp)) }

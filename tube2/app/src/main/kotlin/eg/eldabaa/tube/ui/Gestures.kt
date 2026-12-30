@@ -2,7 +2,11 @@ package eg.eldabaa.tube.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -27,8 +31,12 @@ fun VideoGestures(
     onSingleTap: () -> Unit,
     scale: Float,
     onTransform: (zoom: Float, panX: Float, panY: Float) -> Unit,
+    onSwipe: ((up: Boolean) -> Unit)? = null,
 ) {
     var hint by remember { mutableStateOf<String?>(null) }
+    val swipeNow by rememberUpdatedState(onSwipe)
+    val scaleNow by rememberUpdatedState(scale)
+    val transformNow by rememberUpdatedState(onTransform)
     LaunchedEffect(hint) { if (hint != null && hint != "2x") { delay(700); hint = null } }
     Box(
         Modifier.fillMaxSize()
@@ -53,8 +61,21 @@ fun VideoGestures(
                     },
                 )
             }
-            .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ -> onTransform(zoom, pan.x, pan.y) }
+            .pointerInput(onSwipe != null) {
+                // قرص وتحريك للزوم، ولو مفيش زوم والسحب رأسي طويل = سحبة شورتس
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    var totalZoom = 1f; var dx = 0f; var dy = 0f; var pointers = 1
+                    do {
+                        val e = awaitPointerEvent()
+                        pointers = maxOf(pointers, e.changes.size)
+                        val z = e.calculateZoom(); val p = e.calculatePan()
+                        totalZoom *= z; dx += p.x; dy += p.y
+                        if (pointers > 1 || scaleNow > 1.01f) { transformNow(z, p.x, p.y); e.changes.forEach { if (it.positionChanged()) it.consume() } }
+                    } while (e.changes.any { it.pressed })
+                    val swipe = swipeNow
+                    if (swipe != null && pointers == 1 && scaleNow <= 1.01f && kotlin.math.abs(dy) > 150.dp.toPx() && kotlin.math.abs(dy) > 2 * kotlin.math.abs(dx)) swipe(dy < 0)
+                }
             }
     ) {
         hint?.let {

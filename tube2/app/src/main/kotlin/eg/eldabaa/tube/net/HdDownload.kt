@@ -23,33 +23,39 @@ object HdDownload {
     /** نسبة التحميل لكل فيديو (بيكمل حتى لو قفلت المشغّل). */
     val progress = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Int>>(emptyMap())
 
-    fun enqueue(ctx: Context, key: String, videoUrl: String, audioUrl: String, title: String, height: Int) {
+    enum class Kind(val label: String) { VIDEO("فيديو"), AUDIO("صوت بس"), VIDEO_PURE("فيديو من غير موسيقى"), AUDIO_PURE("صوت بس من غير موسيقى") }
+
+    /** pure = الصوت النقي الكامل لو موجود (للنوعين اللي من غير موسيقى). */
+    fun enqueue(ctx: Context, key: String, kind: Kind, videoUrl: String?, audioUrl: String?, title: String, height: Int, pure: eg.eldabaa.tube.pure.PureEngine.Track? = null) {
         if (key in progress.value) return
         val app = ctx.applicationContext
         progress.value = progress.value + (key to 0)
         scope.launch {
-            val r = runCatching { save(app, videoUrl, audioUrl, title) { pc -> progress.value = progress.value + (key to pc) } }
+            val r = runCatching { saveKind(app, kind, videoUrl, audioUrl, title, pure) { pc -> progress.value = progress.value + (key to pc) } }
             progress.value = progress.value - key
             android.os.Handler(android.os.Looper.getMainLooper()).post {
-                r.onSuccess { android.widget.Toast.makeText(app, "اتحمل ${height}p: هتلاقيه في التنزيلات/EldabaaTube", android.widget.Toast.LENGTH_LONG).show() }
+                r.onSuccess { name -> android.widget.Toast.makeText(app, "اتحمل (${kind.label}${if (kind == Kind.VIDEO || kind == Kind.VIDEO_PURE) " ${height}p" else ""}): التنزيلات/EldabaaTube", android.widget.Toast.LENGTH_LONG).show() }
                     .onFailure { android.util.Log.e("HdDownload", "فشل", it); android.widget.Toast.makeText(app, "التحميل وقف. دوس «تحميل» تاني", android.widget.Toast.LENGTH_LONG).show() }
             }
         }
     }
 
-    /** بيرجّع اسم الملف اللي اتحفظ في التنزيلات. */
-    suspend fun save(ctx: Context, videoUrl: String, audioUrl: String, title: String, onProgress: (Int) -> Unit = {}): String = withContext(Dispatchers.IO) {
+    suspend fun saveKind(ctx: Context, kind: Kind, videoUrl: String?, audioUrl: String?, title: String, pure: eg.eldabaa.tube.pure.PureEngine.Track?, onProgress: (Int) -> Unit): String = withContext(Dispatchers.IO) {
         val dir = File(ctx.cacheDir, "dl").apply { mkdirs() }
         val v = File(dir, "v.part"); val a = File(dir, "a.part"); val out = File(dir, "out.mp4")
         try {
-            fetch(videoUrl, v) { onProgress(it * 85 / 100) }
-            fetch(audioUrl, a) { onProgress(85 + it * 10 / 100) }
-            mux(v, a, out)
-            onProgress(97)
-            val name = safeName(title) + ".mp4"
-            publish(ctx, out, name)
-            onProgress(100)
-            name
+            val name = safeName(title) + (if (kind == Kind.AUDIO_PURE) " - من غير موسيقى" else if (kind == Kind.VIDEO_PURE) " - من غير موسيقى" else "")
+            when (kind) {
+                Kind.VIDEO -> { fetch(videoUrl!!, v) { onProgress(it * 85 / 100) }; fetch(audioUrl!!, a) { onProgress(85 + it / 10) }; mux(v, a, out) }
+                Kind.AUDIO -> { fetch(audioUrl!!, out) { onProgress(it * 95 / 100) } }
+                Kind.VIDEO_PURE -> { val p = pure ?: error("الصوت النقي مش جاهز"); fetch(videoUrl!!, v) { onProgress(it * 80 / 100) }
+                    eg.eldabaa.tube.pure.AacEncoder.encode(p.file, p.frames, a); onProgress(92); mux(v, a, out) }
+                Kind.AUDIO_PURE -> { val p = pure ?: error("الصوت النقي مش جاهز"); eg.eldabaa.tube.pure.AacEncoder.encode(p.file, p.frames, out); onProgress(95) }
+            }
+            val audioOnly = kind == Kind.AUDIO || kind == Kind.AUDIO_PURE
+            val file = "$name.${if (audioOnly) "m4a" else "mp4"}"
+            publish(ctx, out, file, if (audioOnly) "audio/mp4" else "video/mp4")
+            onProgress(100); file
         } finally { v.delete(); a.delete(); out.delete() }
     }
 
@@ -98,10 +104,10 @@ object HdDownload {
         }
     }
 
-    private fun publish(ctx: Context, src: File, name: String) {
+    private fun publish(ctx: Context, src: File, name: String, mime: String) {
         val cv = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.MIME_TYPE, "video/mp4")
+            put(MediaStore.Downloads.MIME_TYPE, mime)
             put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/EldabaaTube")
             put(MediaStore.Downloads.IS_PENDING, 1)
         }

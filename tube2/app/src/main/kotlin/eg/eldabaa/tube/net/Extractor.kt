@@ -55,14 +55,14 @@ object Extractor {
     private val inflight = HashMap<String, kotlinx.coroutines.Deferred<Playable>>()
     private val cacheScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
-    suspend fun load(pageUrl: String, maxHeight: Int = 720): Playable {
+    suspend fun load(pageUrl: String, maxHeight: Int = eg.eldabaa.tube.data.AppSettings.maxHeight.value): Playable {
         val now = System.currentTimeMillis()
         val d = synchronized(recent) {
-            recent[pageUrl]?.let { (t, p) -> if (now - t < 5 * 60_000) return p }
-            inflight.getOrPut(pageUrl) {
+            recent["$pageUrl@$maxHeight"]?.let { (t, p) -> if (now - t < 5 * 60_000) return p }
+            inflight.getOrPut("$pageUrl@$maxHeight") {
                 cacheScope.async {
-                    try { loadNow(pageUrl, maxHeight).also { p -> synchronized(recent) { recent[pageUrl] = System.currentTimeMillis() to p } } }
-                    finally { synchronized(recent) { inflight.remove(pageUrl) } }
+                    try { loadNow(pageUrl, maxHeight).also { p -> synchronized(recent) { recent["$pageUrl@$maxHeight"] = System.currentTimeMillis() to p } } }
+                    finally { synchronized(recent) { inflight.remove("$pageUrl@$maxHeight") } }
                 }
             }
         }

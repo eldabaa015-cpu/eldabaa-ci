@@ -53,6 +53,7 @@ class PlaybackService : MediaSessionService() {
         // DefaultDataSource: بيقرا من النت ومن ملفات التليفون (التحميلات) كمان
         val any = DefaultDataSource.Factory(this, http)
         PureEngine.init(this)
+        eg.eldabaa.tube.data.AppSettings.init(this)
         // كل الصوت بيعدّي على PureAudioSink: لو النقي جاهز للجزء ده بيتحط مكان الأصلي
         val renderers = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? =
