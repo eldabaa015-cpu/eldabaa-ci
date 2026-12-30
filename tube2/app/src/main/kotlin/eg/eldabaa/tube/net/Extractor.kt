@@ -28,7 +28,14 @@ data class Playable(
     val hlsUrl: String?,
     val muxedUrl: String?,     // ملف واحد فيه الصورة والصوت (للتحميل)
     val related: List<VideoItem>,
+    val channelUrl: String? = null,
+    /** للتحميل بجودة عالية: صورة لوحدها (H.264 لحد 1080) + صوت m4a، وبيتدمجوا على التليفون. */
+    val dlVideoUrl: String? = null,
+    val dlAudioUrl: String? = null,
+    val dlHeight: Int = 0,
 )
+
+data class ChannelPage(val name: String, val avatar: String?, val subscribers: Long, val videos: List<VideoItem>, val shorts: List<VideoItem>)
 
 /** السحب جوه التليفون نفسه (قاعدة: السيرفر ما يسحبش من يوتيوب). */
 object Extractor {
@@ -53,6 +60,10 @@ object Extractor {
                 .thenByDescending { it.averageBitrate })
             .firstOrNull()
         val muxed = info.videoStreams.filter { it.isUrl }.maxByOrNull { it.height }
+        val dlVideo = info.videoOnlyStreams
+            .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && (it.codec?.startsWith("avc") ?: true) && it.height in 1..1080 }
+            .maxByOrNull { it.height }
+        val dlAudio = info.audioStreams.filter { it.isUrl && it.format == MediaFormat.M4A }.maxByOrNull { it.averageBitrate }
         Playable(
             pageUrl = pageUrl,
             title = info.name,
@@ -64,6 +75,24 @@ object Extractor {
             hlsUrl = info.hlsUrl?.takeIf { it.isNotEmpty() },
             muxedUrl = muxed?.content,
             related = info.relatedItems.filterIsInstance<StreamInfoItem>().map { it.toItem() },
+            channelUrl = info.uploaderUrl?.takeIf { it.isNotEmpty() },
+            dlVideoUrl = dlVideo?.content, dlAudioUrl = dlAudio?.content, dlHeight = dlVideo?.height ?: 0,
+        )
+    }
+
+    /** صفحة القناة: الفيديوهات والشورتس (من غير أي إعلانات لأنها مش صفحة ويب). */
+    suspend fun channel(url: String): ChannelPage = withContext(Dispatchers.IO) {
+        val info = org.schabi.newpipe.extractor.channel.ChannelInfo.getInfo(yt, url)
+        fun tab(filter: String) = info.tabs.firstOrNull { filter in it.contentFilters }?.let { h ->
+            runCatching { org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo.getInfo(yt, h).relatedItems.filterIsInstance<StreamInfoItem>().map { it.toItem() } }
+                .onFailure { android.util.Log.e("Extractor", "channel tab $filter", it) }.getOrDefault(emptyList())
+        }.orEmpty()
+        ChannelPage(
+            name = info.name,
+            avatar = info.avatars.maxByOrNull { it.height }?.url,
+            subscribers = info.subscriberCount,
+            videos = tab(org.schabi.newpipe.extractor.channel.tabs.ChannelTabs.VIDEOS),
+            shorts = tab(org.schabi.newpipe.extractor.channel.tabs.ChannelTabs.SHORTS),
         )
     }
 

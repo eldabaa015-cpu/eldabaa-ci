@@ -26,6 +26,8 @@ android {
             versionNameSuffix = "-dev"
         }
         release {
+            // موبايل عمرو arm64 بس: النسخة الحقيقية أخف
+            ndk { abiFilters.clear(); abiFilters += listOf("arm64-v8a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -38,7 +40,6 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
-    androidResources { noCompress += listOf("onnx") }
     packaging { resources.excludes += listOf("META-INF/*.md", "META-INF/LICENSE*", "META-INF/NOTICE*") }
     lint { abortOnError = false }
     testOptions { unitTests.isIncludeAndroidResources = true }

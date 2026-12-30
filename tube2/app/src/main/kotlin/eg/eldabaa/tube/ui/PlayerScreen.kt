@@ -7,6 +7,7 @@ import android.os.Environment
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,6 +30,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.ui.PlayerView
 import eg.eldabaa.tube.data.Store
 import eg.eldabaa.tube.net.Extractor
+import eg.eldabaa.tube.net.HdDownload
 import eg.eldabaa.tube.net.Playable
 import eg.eldabaa.tube.net.VideoItem
 import eg.eldabaa.tube.pure.PureEngine
@@ -47,6 +49,7 @@ fun PlayerScreen(
     onFullscreen: (Boolean) -> Unit,
     onOpen: (VideoItem) -> Unit,
     onPip: () -> Unit,
+    onChannel: (String) -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -60,6 +63,8 @@ fun PlayerScreen(
     var panX by remember(video.url) { mutableFloatStateOf(0f) }
     var panY by remember(video.url) { mutableFloatStateOf(0f) }
     val pure by PureEngine.status.collectAsState()
+    val downloads by HdDownload.progress.collectAsState()
+    val dlPercent = downloads[video.url]
 
     LaunchedEffect(video.url) {
         runCatching { Extractor.load(video.url) }.onSuccess { details = it }
@@ -128,7 +133,9 @@ fun PlayerScreen(
         Text(details?.title ?: video.title, color = Color.White, fontSize = 17.sp, maxLines = 2,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(12.dp, 10.dp, 12.dp, 2.dp))
         Text(listOf(details?.channel ?: video.channel, Fmt.duration(details?.durationSec ?: video.durationSec)).filter { it.isNotBlank() }.joinToString(" • "),
-            color = Color(0xFFB8C4C2), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp))
+            color = Color(0xFFB8C4C2), fontSize = 13.sp,
+            modifier = Modifier.padding(horizontal = 12.dp).testTag("channelLink")
+                .clickable(enabled = details?.channelUrl != null) { details?.channelUrl?.let(onChannel) })
         Row(Modifier.padding(8.dp).horizontalScroll(rememberScrollState())) {
             // شيل الموسيقى: الفيديو شغال بصوته، والنقي بيدخل لوحده أول ما يجهز (من غير وقفة)
             val pureText = when {
@@ -145,13 +152,20 @@ fun PlayerScreen(
                 Text(if (later) "محفوظ لاحقًا" else "شاهد لاحقًا", color = Color.White)
             }
             OutlinedButton(onClick = {
+                if (dlPercent != null) return@OutlinedButton
                 scope.launch {
                     val p = details ?: runCatching { Extractor.load(video.url) }.getOrNull()
-                    val url = p?.muxedUrl
-                    if (url == null) Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show()
-                    else enqueueDownload(ctx, url, p.title)
+                    val v = p?.dlVideoUrl; val a = p?.dlAudioUrl
+                    if (p != null && v != null && a != null) {
+                        HdDownload.enqueue(ctx, video.url, v, a, p.title, p.dlHeight)
+                        Toast.makeText(ctx, "التحميل بدأ بجودة ${p.dlHeight}p", Toast.LENGTH_SHORT).show()
+                    } else {
+                        val url = p?.muxedUrl
+                        if (url == null) Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show()
+                        else enqueueDownload(ctx, url, p.title)
+                    }
                 }
-            }, modifier = Modifier.padding(4.dp)) { Text("تحميل", color = Color.White) }
+            }, modifier = Modifier.padding(4.dp).testTag("download")) { Text(dlPercent?.let { "بيتحمل $it%" } ?: "تحميل", color = Color.White) }
             OutlinedButton(onClick = onPip, modifier = Modifier.padding(4.dp)) { Text("نافذة صغيرة", color = Color.White) }
         }
         pure.error?.let { Text(it, color = Color(0xFFFFB4A9), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp)) }

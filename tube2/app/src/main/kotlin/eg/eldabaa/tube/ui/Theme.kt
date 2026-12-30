@@ -42,10 +42,13 @@ object Fmt {
         return if (h > 0) String.format(java.util.Locale.US, "%d:%02d:%02d", h, m, s)
         else String.format(java.util.Locale.US, "%d:%02d", m, s)
     }
-    fun views(v: Long): String = when {
+    /** أرقام بالعربي: 1.2 مليون، 35 ألف (من غير M و K). */
+    fun count(v: Long): String = when {
         v < 0 -> ""
-        v >= 1_000_000 -> String.format(java.util.Locale.US, "%.1fM مشاهدة", v / 1e6)
-        v >= 1_000 -> String.format(java.util.Locale.US, "%.1fK مشاهدة", v / 1e3)
-        else -> String.format(java.util.Locale.US, "%d مشاهدة", v)
+        v >= 1_000_000_000 -> String.format(java.util.Locale.US, "%.1f مليار", v / 1e9).replace(".0 ", " ")
+        v >= 1_000_000 -> String.format(java.util.Locale.US, "%.1f مليون", v / 1e6).replace(".0 ", " ")
+        v >= 1_000 -> String.format(java.util.Locale.US, "%.0f ألف", v / 1e3)
+        else -> v.toString()
     }
+    fun views(v: Long): String = if (v < 0) "" else "${count(v)} مشاهدة"
 }

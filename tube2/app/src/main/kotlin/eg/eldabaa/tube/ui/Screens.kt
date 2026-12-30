@@ -105,6 +105,13 @@ fun SettingsScreen() {
         Text("رقم النسخة: ${BuildConfig.VERSION_NAME}")
         Text("التحديثات: هتبقى هنا مع أول نسخة موقّعة")
         Spacer(Modifier.height(12.dp))
-        Text("شيل الموسيقى: بيشتغل لما سيرفر الصوت يتنقل على اتصال آمن")
+        val pure by eg.eldabaa.tube.pure.PureEngine.status.collectAsState()
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f)) {
+                Text("شيل الموسيقى من الفيديوهات", fontSize = 16.sp)
+                Text("بيتعمل جوه التليفون. الفيديو بيشتغل على طول بصوته، والصوت من غير موسيقى بيدخل لوحده أول ما يجهز.", fontSize = 13.sp)
+            }
+            Switch(checked = pure.on, onCheckedChange = { eg.eldabaa.tube.pure.PureEngine.setEnabled(it) }, modifier = Modifier.testTag("pureSwitch"))
+        }
     }
 }

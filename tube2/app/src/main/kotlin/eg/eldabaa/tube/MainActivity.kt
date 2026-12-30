@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
     private var fullscreen by mutableStateOf(false)
     private var voiceText by mutableStateOf<String?>(null)
     private var site by mutableStateOf<SiteTile?>(null)
+    private var channel by mutableStateOf<String?>(null)
     private var pendingStartMs = 0L
 
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -63,10 +64,15 @@ class MainActivity : ComponentActivity() {
                 TubeTheme {
                     var tab by rememberSaveable { mutableIntStateOf(0) }
                     val playing = current
-                    BackHandler(enabled = playing != null) { if (fullscreen) setFull(false) else current = null }
+                    BackHandler(enabled = playing != null || channel != null) {
+                        when { fullscreen -> setFull(false); channel != null -> channel = null; else -> current = null }
+                    }
+                    val openChannel = channel
                     val openSite = site
-                    if (playing != null) {
-                        PlayerScreen(controller, playing, store, fullscreen, ::setFull, ::open, ::enterPip)
+                    if (openChannel != null) {
+                        ChannelScreen(openChannel, onOpen = { channel = null; open(it) }, onClose = { channel = null })
+                    } else if (playing != null) {
+                        PlayerScreen(controller, playing, store, fullscreen, ::setFull, ::open, ::enterPip, onChannel = { channel = it })
                     } else if (openSite != null) {
                         SiteBrowser(openSite, onClose = { site = null }) { url -> open(VideoItem(url, "", "", 0, -1, null, url.contains("/shorts/"))) }
                     } else Scaffold(bottomBar = {

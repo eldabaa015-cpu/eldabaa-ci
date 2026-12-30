@@ -4,3 +4,4 @@
 -dontwarn javax.script.**
 -dontwarn java.beans.**
 -dontwarn org.jsoup.**
+-keep class ai.onnxruntime.** { *; }
