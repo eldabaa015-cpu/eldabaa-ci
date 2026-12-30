@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +50,12 @@ fun PlayerScreen(
     var details by remember(video.url) { mutableStateOf<Playable?>(null) }
     var error by remember(video.url) { mutableStateOf<String?>(null) }
     var later by remember(video.url) { mutableStateOf(store.isLater(video.url)) }
+    var ended by remember(video.url) { mutableStateOf(false) }
+    var controlsVisible by remember { mutableStateOf(true) }
+    var playerView by remember { mutableStateOf<PlayerView?>(null) }
+    var scale by remember(video.url) { mutableFloatStateOf(1f) }
+    var panX by remember(video.url) { mutableFloatStateOf(0f) }
+    var panY by remember(video.url) { mutableFloatStateOf(0f) }
 
     LaunchedEffect(video.url) {
         runCatching { Extractor.load(video.url) }.onSuccess { details = it }
@@ -56,26 +64,55 @@ fun PlayerScreen(
     DisposableEffect(controller) {
         val l = object : Player.Listener {
             override fun onPlayerError(e: PlaybackException) { error = arabicError(e) }
-            override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_READY) error = null }
+            override fun onPlaybackStateChanged(s: Int) {
+                if (s == Player.STATE_READY) { error = null; ended = false }
+                if (s == Player.STATE_ENDED) ended = true
+            }
         }
         controller?.addListener(l)
         onDispose { controller?.removeListener(l) }
     }
 
     Column(Modifier.fillMaxSize().background(TubeColors.PlayerBg)) {
-        Box(if (fullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+        Box((if (fullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(16f / 9f)).clipToBounds()) {
             AndroidView(
-                modifier = Modifier.fillMaxSize().testTag("player"),
+                modifier = Modifier.fillMaxSize().testTag("player")
+                    .graphicsLayer(scaleX = scale, scaleY = scale, translationX = panX, translationY = panY),
                 factory = { c ->
                     PlayerView(c).apply {
                         setShowNextButton(true); setShowPreviousButton(true)
                         controllerShowTimeoutMs = 3000
                         controllerAutoShow = true
                         setFullscreenButtonClickListener { onFullscreen(it) }
+                        setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
+                            controlsVisible = v == android.view.View.VISIBLE
+                        })
+                        playerView = this
                     }
                 },
                 update = { it.player = controller },
             )
+            // لما التحكم مخفي، الإيماءات شغالة. لما ظاهر، الزراير بتاخد اللمس.
+            if (!controlsVisible && !ended) {
+                VideoGestures(
+                    controller = controller,
+                    onSingleTap = { playerView?.showController() },
+                    scale = scale,
+                    onTransform = { z, x, y ->
+                        scale = (scale * z).coerceIn(1f, 4f)
+                        if (scale > 1f) { panX += x; panY += y } else { panX = 0f; panY = 0f }
+                    },
+                )
+            }
+            if (ended) {
+                val next = details?.related?.firstOrNull()
+                EndChoices(
+                    hasNext = next != null,
+                    onNext = { next?.let(onOpen) },
+                    onReplay = { ended = false; controller?.seekTo(0); controller?.play() },
+                    onStop = { ended = false; controller?.pause() },
+                )
+            }
             error?.let { msg ->
                 Column(Modifier.align(androidx.compose.ui.Alignment.Center).background(Color(0xCC000000)).padding(16.dp)) {
                     Text(msg, color = Color.White)
