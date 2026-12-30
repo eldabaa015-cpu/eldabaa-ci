@@ -71,10 +71,13 @@ object PureEngine {
     /** المشغّل بيبلّغ بالفيديو الحالي: key ثابت للفيديو، source = رابط الصوت أو مسار ملف. */
     @Synchronized fun setCurrent(key: String?, source: String?) {
         candidate = if (key != null && source != null) key to source else null
-        if (key != activeKey) { job?.cancel(); job = null; activeKey = null; track = null; firstReadyMs = -1; doneMs = -1 }
+        if (key != activeKey) { job?.cancel(); job = null; activeKey = null; retire(track); track = null; firstReadyMs = -1; doneMs = -1 }
         if (enabled && candidate != null) start(key!!, source!!)
         else if (candidate == null) _status.value = Status(on = enabled)
     }
+
+    /** الملف القديم بيتقفل بعد ثانيتين (لو المشغّل لسه بيقرا منه آخر حتة) عشان مايفضلش مفتوح. */
+    private fun retire(t: Track?) { if (t != null) scope.launch { delay(2000); t.close() } }
 
     private fun start(key: String, source: String) {
         if (key == activeKey && job?.isActive == true) return
@@ -132,6 +135,7 @@ object PureEngine {
         val out = raf.channel
         val t = Track(out, total44); track = t
         val inCh = RandomAccessFile(pcm, "r").channel
+        var ok = false
         val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
         try {
             OrtNet(app, threads).use { net ->
@@ -153,7 +157,12 @@ object PureEngine {
                     _status.value = Status(on = true, working = true, percent = (asm.ready.covered() * 100 / maxOf(1, total44)).toInt())
                 }
             }
-        } finally { inCh.close(); pcm.delete() }
+            ok = true
+        } finally {
+            inCh.close(); pcm.delete()
+            // اتلغى (فيديو تاني أو المفتاح اتقفل): نقفل الملف ونمسح الناقص
+            if (!ok) { if (track === t) track = null; retire(t); part.delete() }
+        }
         doneMs = (System.nanoTime() - t0) / 1_000_000
         out.force(false)
         part.renameTo(finalFile(sha))
@@ -243,6 +252,7 @@ object PureEngine {
             }
             return -1
         }
+        fun close() { runCatching { ch.close() } }
         fun read(from: Long, n: Int, dst: ShortArray) {
             java.util.Arrays.fill(dst, 0, 2 * n, 0)
             val a = maxOf(0L, from); val b = minOf(frames.toLong(), from + n)

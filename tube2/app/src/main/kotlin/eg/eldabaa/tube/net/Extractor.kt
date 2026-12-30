@@ -2,6 +2,7 @@ package eg.eldabaa.tube.net
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
@@ -47,7 +48,28 @@ object Extractor {
         ex.initialPage.items.filterIsInstance<StreamInfoItem>().map { it.toItem() }
     }
 
-    suspend fun load(pageUrl: String, maxHeight: Int = 720): Playable = withContext(Dispatchers.IO) {
+    /** نفس الفيديو بيتطلب مرتين (المشغّل + الشاشة): بنحفظ آخر 20 لمدة 5 دقايق عشان مانستناش النت مرتين. */
+    private val recent = object : LinkedHashMap<String, Pair<Long, Playable>>(32, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Pair<Long, Playable>>) = size > 20
+    }
+    private val inflight = HashMap<String, kotlinx.coroutines.Deferred<Playable>>()
+    private val cacheScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+    suspend fun load(pageUrl: String, maxHeight: Int = 720): Playable {
+        val now = System.currentTimeMillis()
+        val d = synchronized(recent) {
+            recent[pageUrl]?.let { (t, p) -> if (now - t < 5 * 60_000) return p }
+            inflight.getOrPut(pageUrl) {
+                cacheScope.async {
+                    try { loadNow(pageUrl, maxHeight).also { p -> synchronized(recent) { recent[pageUrl] = System.currentTimeMillis() to p } } }
+                    finally { synchronized(recent) { inflight.remove(pageUrl) } }
+                }
+            }
+        }
+        return d.await()
+    }
+
+    private suspend fun loadNow(pageUrl: String, maxHeight: Int): Playable = withContext(Dispatchers.IO) {
         val info = StreamInfo.getInfo(yt, pageUrl)
         val video = info.videoOnlyStreams
             .filter { it.isUrl && it.height in 1..maxHeight }

@@ -67,7 +67,11 @@ fun PlayerScreen(
     val dlPercent = downloads[video.url]
 
     LaunchedEffect(video.url) {
-        runCatching { Extractor.load(video.url) }.onSuccess { details = it }
+        runCatching { Extractor.load(video.url) }.onSuccess { p ->
+            details = p
+            // فيديو اتفتح من مشاركة (من غير عنوان): نكمّل بياناته في السجل بدل سطر فاضي
+            if (video.title.isBlank()) store.watched(video.copy(title = p.title, channel = p.channel, durationSec = p.durationSec, thumb = p.thumb))
+        }
             .onFailure { android.util.Log.e("Player", "details", it) }
     }
     DisposableEffect(controller) {
