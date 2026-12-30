@@ -36,7 +36,7 @@ data class Playable(
     val dlHeight: Int = 0,
 )
 
-data class ChannelPage(val name: String, val avatar: String?, val subscribers: Long, val videos: List<VideoItem>, val shorts: List<VideoItem>)
+data class ChannelPage(val url: String, val name: String, val avatar: String?, val subscribers: Long, val videos: List<VideoItem>, val shorts: List<VideoItem>)
 
 /** السحب جوه التليفون نفسه (قاعدة: السيرفر ما يسحبش من يوتيوب). */
 object Extractor {
@@ -102,6 +102,14 @@ object Extractor {
         )
     }
 
+    private val channelCache = HashMap<String, Pair<Long, ChannelPage>>()
+    /** نفس صفحة القناة لمدة 15 دقيقة (الاشتراكات بتفتح كل القنوات مرة واحدة). */
+    suspend fun channelCached(url: String): ChannelPage {
+        val now = System.currentTimeMillis()
+        synchronized(channelCache) { channelCache[url]?.let { (t, p) -> if (now - t < 15 * 60_000) return p } }
+        return channel(url).also { p -> synchronized(channelCache) { channelCache[url] = System.currentTimeMillis() to p } }
+    }
+
     /** صفحة القناة: الفيديوهات والشورتس (من غير أي إعلانات لأنها مش صفحة ويب). */
     suspend fun channel(url: String): ChannelPage = withContext(Dispatchers.IO) {
         val info = org.schabi.newpipe.extractor.channel.ChannelInfo.getInfo(yt, url)
@@ -110,6 +118,7 @@ object Extractor {
                 .onFailure { android.util.Log.e("Extractor", "channel tab $filter", it) }.getOrDefault(emptyList())
         }.orEmpty()
         ChannelPage(
+            url = url,
             name = info.name,
             avatar = info.avatars.maxByOrNull { it.height }?.url,
             subscribers = info.subscriberCount,

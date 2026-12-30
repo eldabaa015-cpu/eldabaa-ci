@@ -20,12 +20,14 @@ import eg.eldabaa.tube.net.VideoItem
 
 /** صفحة القناة: صورة واسم وعدد المشتركين، وتبويب فيديوهات وشورتس. */
 @Composable
-fun ChannelScreen(url: String, onOpen: (VideoItem) -> Unit, onClose: () -> Unit) {
+fun ChannelScreen(url: String, store: eg.eldabaa.tube.data.Store, onOpen: (VideoItem) -> Unit, onClose: () -> Unit) {
+    val subsList by store.subscriptions.collectAsState()
+    val subscribed = subsList.any { it.url == url }
     var page by remember(url) { mutableStateOf<ChannelPage?>(null) }
     var error by remember(url) { mutableStateOf<String?>(null) }
     var tab by remember(url) { mutableIntStateOf(0) }
     LaunchedEffect(url) {
-        runCatching { Extractor.channel(url) }.onSuccess { page = it }
+        runCatching { Extractor.channelCached(url) }.onSuccess { page = it }
             .onFailure { error = "القناة ما فتحتش. اتأكد من النت وحاول تاني"; android.util.Log.e("Channel", url, it) }
     }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("channel")) {
@@ -35,6 +37,11 @@ fun ChannelScreen(url: String, onOpen: (VideoItem) -> Unit, onClose: () -> Unit)
             Column(Modifier.padding(horizontal = 10.dp)) {
                 Text(page?.name ?: "", fontSize = 18.sp)
                 page?.subscribers?.takeIf { it >= 0 }?.let { Text("${Fmt.count(it)} مشترك", fontSize = 13.sp) }
+            }
+            Spacer(Modifier.weight(1f))
+            page?.let { p ->
+                if (subscribed) OutlinedButton(onClick = { store.toggleSubscribe(p.url, p.name, p.avatar) }, modifier = Modifier.testTag("subscribe")) { Text("مشترك") }
+                else Button(onClick = { store.toggleSubscribe(p.url, p.name, p.avatar) }, modifier = Modifier.testTag("subscribe")) { Text("اشترك") }
             }
         }
         error?.let { Text(it, modifier = Modifier.padding(16.dp)) }

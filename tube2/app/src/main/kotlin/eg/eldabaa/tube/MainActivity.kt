@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -70,7 +71,7 @@ class MainActivity : ComponentActivity() {
                     val openChannel = channel
                     val openSite = site
                     if (openChannel != null) {
-                        ChannelScreen(openChannel, onOpen = { channel = null; open(it) }, onClose = { channel = null })
+                        ChannelScreen(openChannel, store, onOpen = { channel = null; open(it) }, onClose = { channel = null })
                     } else if (playing != null) {
                         PlayerScreen(controller, playing, store, fullscreen, ::setFull, ::open, ::enterPip, onChannel = { channel = it })
                     } else if (openSite != null) {
@@ -78,6 +79,7 @@ class MainActivity : ComponentActivity() {
                     } else Scaffold(bottomBar = {
                         NavigationBar {
                             NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text("الرئيسية") })
+                            NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Filled.Subscriptions, null) }, label = { Text("الاشتراكات") })
                             NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Filled.Apps, null) }, label = { Text("المواقع") })
                             NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Filled.VideoLibrary, null) }, label = { Text("مكتبتي") })
                             NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("الإعدادات") })
@@ -88,6 +90,7 @@ class MainActivity : ComponentActivity() {
                                 0 -> HomeScreen(store, ::open, ::askVoice, voiceText)
                                 1 -> LibraryScreen(store, ::open)
                                 3 -> SitesGrid { site = it }
+                                4 -> SubscriptionsScreen(store, ::open) { channel = it }
                                 else -> SettingsScreen()
                             }
                         }
