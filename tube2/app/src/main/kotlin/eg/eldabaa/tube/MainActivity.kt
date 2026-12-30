@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
     private var current by mutableStateOf<VideoItem?>(null)
     private var fullscreen by mutableStateOf(false)
     private var voiceText by mutableStateOf<String?>(null)
+    private var site by mutableStateOf<SiteTile?>(null)
     private var pendingStartMs = 0L
 
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -62,11 +64,15 @@ class MainActivity : ComponentActivity() {
                     var tab by rememberSaveable { mutableIntStateOf(0) }
                     val playing = current
                     BackHandler(enabled = playing != null) { if (fullscreen) setFull(false) else current = null }
+                    val openSite = site
                     if (playing != null) {
                         PlayerScreen(controller, playing, store, fullscreen, ::setFull, ::open, ::enterPip)
+                    } else if (openSite != null) {
+                        SiteBrowser(openSite, onClose = { site = null }) { url -> open(VideoItem(url, "", "", 0, -1, null, url.contains("/shorts/"))) }
                     } else Scaffold(bottomBar = {
                         NavigationBar {
                             NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text("الرئيسية") })
+                            NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Filled.Apps, null) }, label = { Text("المواقع") })
                             NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Filled.VideoLibrary, null) }, label = { Text("مكتبتي") })
                             NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("الإعدادات") })
                         }
@@ -75,6 +81,7 @@ class MainActivity : ComponentActivity() {
                             when (tab) {
                                 0 -> HomeScreen(store, ::open, ::askVoice, voiceText)
                                 1 -> LibraryScreen(store, ::open)
+                                3 -> SitesGrid { site = it }
                                 else -> SettingsScreen()
                             }
                         }

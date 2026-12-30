@@ -24,6 +24,15 @@ class UiTest {
         rule.onNodeWithText("اقتراحات").assertExists()
     }
 
+    @Test fun sixteenSiteTilesWithLogos() {
+        rule.onNodeWithText("المواقع").performClick()
+        val names = listOf("يوتيوب", "يوتيوب ميوزك", "فيسبوك", "إنستجرام", "تيك توك", "إكس", "سناب شات", "تليجرام",
+            "ساوند كلاود", "فيميو", "ديلي موشن", "تويتش", "بنترست", "ريديت", "ثريدز", "سبوتيفاي")
+        var found = 0
+        for (n in names) { rule.onNodeWithContentDescription(n).performScrollTo().assertExists(); found++ }
+        android.util.Log.i("TUBE_RESULT", "site tiles: $found/16 with logo")
+    }
+
     @Test fun rotate50TimesNoCrash() {
         repeat(50) { i ->
             rule.activity.runOnUiThread {
