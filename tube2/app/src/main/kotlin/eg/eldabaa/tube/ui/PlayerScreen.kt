@@ -209,7 +209,7 @@ fun arabicError(e: PlaybackException): String = when (e.errorCode) {
     PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "يوتيوب رفض الرابط. دوس «حاول تاني» وهنجيب رابط جديد."
     PlaybackException.ERROR_CODE_DECODING_FAILED,
     PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> "التليفون مش قادر يشغّل الجودة دي."
-    else -> "الفيديو ما اشتغلش (${e.errorCodeName}). دوس «حاول تاني»."
+    else -> "الفيديو ما اشتغلش. دوس «حاول تاني»."
 }
 
 private fun enqueueDownload(ctx: Context, url: String, title: String) {

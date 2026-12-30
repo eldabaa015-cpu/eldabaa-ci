@@ -85,7 +85,7 @@ object PureEngine {
     private fun start(key: String, source: String) {
         if (key == activeKey && job?.isActive == true) return
         if (key == activeKey && track?.complete == true) return
-        if (!OrtNet.available(app)) { _status.value = Status(on = true, error = "موديل شيل الموسيقى مش موجود في النسخة دي"); return }
+        if (!OrtNet.available(app)) { _status.value = Status(on = true, error = "شيل الموسيقى مش متاح دلوقتي، الفيديو شغال بصوته العادي"); return }
         job?.cancel()
         activeKey = key
         firstReadyMs = -1; doneMs = -1
