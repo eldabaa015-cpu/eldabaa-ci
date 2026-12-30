@@ -1,0 +1,258 @@
+package eg.eldabaa.tube.pure
+
+import android.content.Context
+import android.util.Log
+import eg.eldabaa.tube.core.pure.Assembler
+import eg.eldabaa.tube.core.pure.Resampler
+import eg.eldabaa.tube.core.pure.SegmentPlan
+import eg.eldabaa.tube.core.pure.Spleeter
+import eg.eldabaa.tube.net.OkDownloader
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import okhttp3.Request
+import org.json.JSONObject
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.channels.FileChannel
+import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicLong
+
+/**
+ * شيل الموسيقى جوه التليفون (قاعدة 18: التشغيل عمره ما يستنى):
+ * الفيديو بيشتغل فورًا بصوته، وفي الخلفية بنفك الصوت ونشيل الموسيقى جزء جزء (12 ثانية)
+ * بادئين من مكان التشغيل. كل جزء يخلص، المشغّل بيبدّل له لوحده بمزج ناعم.
+ * الناتج بيتحفظ بالبصمة (sha256) فلو اتفتح تاني بيبقى جاهز على طول.
+ */
+object PureEngine {
+    private const val TAG = "PureEngine"
+    private const val CACHE_LIMIT = 1_500L * 1024 * 1024
+
+    data class Status(val on: Boolean = false, val working: Boolean = false, val percent: Int = 0, val error: String? = null)
+
+    private val _status = MutableStateFlow(Status())
+    val status: StateFlow<Status> = _status
+
+    @Volatile var enabled = false; private set
+    @Volatile var track: Track? = null; private set
+    /** مكان التشغيل بعينات 44100 (المشغّل بيحدّثه). */
+    @Volatile var playhead44 = 0
+    // أرقام للقياس والتجارب
+    @Volatile var firstReadyMs = -1L; private set
+    @Volatile var doneMs = -1L; private set
+    val pureFrames = AtomicLong()
+
+    private lateinit var app: Context
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var job: Job? = null
+    private var candidate: Pair<String, String>? = null
+    private var activeKey: String? = null
+
+    fun init(ctx: Context) {
+        if (::app.isInitialized) return
+        app = ctx.applicationContext
+        enabled = prefs().getBoolean("pure_on", false)
+        _status.value = Status(on = enabled)
+    }
+
+    private fun prefs() = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private fun dir() = File(app.cacheDir, "pure").apply { mkdirs() }
+
+    /** المفتاح محفوظ: لو قفلت التطبيق وفتحته يفضل زي ما سبته. */
+    @Synchronized fun setEnabled(on: Boolean) {
+        enabled = on
+        prefs().edit().putBoolean("pure_on", on).apply()
+        _status.value = _status.value.copy(on = on)
+        if (on) candidate?.let { start(it.first, it.second) } else { job?.cancel(); job = null; activeKey = null; _status.value = Status(on = false) }
+    }
+
+    /** المشغّل بيبلّغ بالفيديو الحالي: key ثابت للفيديو، source = رابط الصوت أو مسار ملف. */
+    @Synchronized fun setCurrent(key: String?, source: String?) {
+        candidate = if (key != null && source != null) key to source else null
+        if (key != activeKey) { job?.cancel(); job = null; activeKey = null; track = null; firstReadyMs = -1; doneMs = -1 }
+        if (enabled && candidate != null) start(key!!, source!!)
+        else if (candidate == null) _status.value = Status(on = enabled)
+    }
+
+    private fun start(key: String, source: String) {
+        if (key == activeKey && job?.isActive == true) return
+        if (key == activeKey && track?.complete == true) return
+        if (!OrtNet.available(app)) { _status.value = Status(on = true, error = "موديل شيل الموسيقى مش موجود في النسخة دي"); return }
+        job?.cancel()
+        activeKey = key
+        firstReadyMs = -1; doneMs = -1
+        job = scope.launch {
+            val t0 = System.nanoTime()
+            try { process(key, source, t0) }
+            catch (e: CancellationException) { throw e }
+            catch (e: Throwable) {
+                Log.e(TAG, "شيل الموسيقى فشل", e)
+                _status.value = Status(on = true, error = "شيل الموسيقى وقف، الفيديو شغال بصوته العادي")
+            }
+        }
+    }
+
+    private suspend fun process(key: String, source: String, t0: Long) {
+        _status.value = Status(on = true, working = true, percent = 0)
+        val d = dir()
+        val idx = File(d, "index.json")
+        val index = runCatching { JSONObject(idx.readText()) }.getOrDefault(JSONObject())
+        fun finalFile(sha: String) = File(d, "$sha.pure")
+        fun metaFile(sha: String) = File(d, "$sha.json")
+        fun openDone(sha: String): Boolean {
+            val m = runCatching { JSONObject(metaFile(sha).readText()) }.getOrNull() ?: return false
+            val f = finalFile(sha); if (!m.optBoolean("complete") || !f.exists()) return false
+            val frames = m.getInt("frames")
+            f.setLastModified(System.currentTimeMillis())
+            track = Track(RandomAccessFile(f, "r").channel, frames).also { it.publish(longArrayOf(0, frames.toLong())); it.complete = true }
+            firstReadyMs = (System.nanoTime() - t0) / 1_000_000; doneMs = firstReadyMs
+            _status.value = Status(on = true, working = false, percent = 100)
+            return true
+        }
+        index.optString(key).takeIf { it.isNotEmpty() }?.let { if (openDone(it)) return }
+
+        val kh = sha256(key.toByteArray()).take(16)
+        val src = if (source.startsWith("http")) File(d, "src-$kh.audio").also { download(source, it) } else File(source)
+        currentCoroutineContext().ensureActive()
+        val sha = sha256File(src)
+        index.put(key, sha); idx.writeText(index.toString())
+        if (openDone(sha)) return
+
+        val pcm = File(d, "pcm-$kh.raw")
+        val myJob = currentCoroutineContext()[Job]
+        val dec = PcmDecoder.decode(src, pcm) { myJob?.isActive == false }
+        if (source.startsWith("http")) src.delete()
+        val rate = dec.sampleRate
+        val total44 = (dec.frames.toLong() * Spleeter.SR / rate).toInt()
+        val plan = SegmentPlan(total44)
+        val part = File(d, "$sha.part")
+        val raf = RandomAccessFile(part, "rw").apply { setLength(total44.toLong() * 4) }
+        val out = raf.channel
+        val t = Track(out, total44); track = t
+        val inCh = RandomAccessFile(pcm, "r").channel
+        val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
+        try {
+            OrtNet(app, threads).use { net ->
+                val sp = Spleeter(net)
+                val asm = Assembler(plan) { s, l, r ->
+                    val bb = ByteBuffer.allocate(l.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+                    for (k in l.indices) bb.putShort(toS(l[k])).putShort(toS(r[k]))
+                    bb.flip(); out.write(bb, s.toLong() * 4)
+                }
+                val done = BooleanArray(plan.count)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val i = plan.next(playhead44, done) ?: break
+                    val (l, r) = readInput(inCh, dec.frames, rate, plan.inputStart(i), plan.seg)
+                    val (vl, vr) = sp.separate(l, r)
+                    asm.accept(i, vl, vr); done[i] = true
+                    t.publish(asm.ready.ranges().flatMap { listOf(it.first, it.second) }.toLongArray())
+                    if (firstReadyMs < 0) firstReadyMs = (System.nanoTime() - t0) / 1_000_000
+                    _status.value = Status(on = true, working = true, percent = (asm.ready.covered() * 100 / maxOf(1, total44)).toInt())
+                }
+            }
+        } finally { inCh.close(); pcm.delete() }
+        doneMs = (System.nanoTime() - t0) / 1_000_000
+        out.force(false)
+        part.renameTo(finalFile(sha))
+        metaFile(sha).writeText(JSONObject().put("frames", total44).put("complete", true).put("model", "spleeter2-fp16").toString())
+        t.complete = true
+        _status.value = Status(on = true, working = false, percent = 100)
+        Log.i(TAG, "خلص: أول جزء ${firstReadyMs}ms، الكل ${doneMs}ms، ${plan.count} جزء، rate=$rate")
+        trimCache(d)
+    }
+
+    /** المدخل بـ44100 لجزء: من الملف المؤقت، ولو المعدل مختلف بنحوّل بفلتر sinc. */
+    private fun readInput(ch: FileChannel, frames: Int, rate: Int, start44: Int, len: Int): Pair<FloatArray, FloatArray> {
+        fun read(from: Int, n: Int): Pair<FloatArray, FloatArray> {
+            val l = FloatArray(n); val r = FloatArray(n)
+            val a = maxOf(0, from); val b = minOf(frames, from + n)
+            if (b > a) {
+                val bb = ByteBuffer.allocate((b - a) * 4).order(ByteOrder.LITTLE_ENDIAN)
+                var pos = a.toLong() * 4
+                while (bb.hasRemaining()) { val k = ch.read(bb, pos); if (k <= 0) break; pos += k }
+                bb.flip()
+                for (k in a - from until b - from) { if (bb.remaining() < 4) break; l[k] = bb.short / 32768f; r[k] = bb.short / 32768f }
+            }
+            return l to r
+        }
+        if (rate == Spleeter.SR) return read(start44, len)
+        val p0 = start44.toDouble() * rate / Spleeter.SR
+        val pad = 64
+        val a = kotlin.math.floor(p0).toInt() - pad
+        val n = (len.toLong() * rate / Spleeter.SR).toInt() + 2 * pad + 2
+        val (l, r) = read(a, n)
+        val st = p0 - a
+        return Resampler.resample(l, rate, Spleeter.SR, len, st) to Resampler.resample(r, rate, Spleeter.SR, len, st)
+    }
+
+    private fun toS(x: Float): Short = (x.coerceIn(-1f, 1f) * 32767).toInt().toShort()
+
+    private fun download(url: String, f: File) {
+        val client = OkDownloader.instance.client
+        val chunk = 4L * 1024 * 1024
+        f.outputStream().use { os ->
+            var pos = 0L; var total = -1L
+            while (total < 0 || pos < total) {
+                val req = Request.Builder().url(url).header("User-Agent", OkDownloader.USER_AGENT)
+                    .header("Range", "bytes=$pos-${pos + chunk - 1}").build()
+                client.newCall(req).execute().use { resp ->
+                    if (resp.code !in listOf(200, 206)) error("تحميل الصوت رجع ${resp.code}")
+                    val body = resp.body ?: error("مفيش صوت")
+                    if (resp.code == 200) { body.byteStream().copyTo(os); return }
+                    total = resp.header("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: -1L
+                    val n = body.byteStream().copyTo(os)
+                    if (n == 0L) return
+                    pos += n
+                    if (total < 0) return
+                }
+            }
+        }
+    }
+
+    private fun trimCache(d: File) {
+        val files = d.listFiles { f -> f.name.endsWith(".pure") }?.sortedBy { it.lastModified() } ?: return
+        var size = files.sumOf { it.length() }
+        for (f in files) {
+            if (size <= CACHE_LIMIT) break
+            size -= f.length(); f.delete(); File(d, f.nameWithoutExtension + ".json").delete()
+        }
+    }
+
+    private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+    private fun sha256File(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { s -> val buf = ByteArray(1 shl 16); while (true) { val n = s.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** الصوت النقي لفيديو واحد: 44100 ستيريو 16 بت، ومعاه الأجزاء الجاهزة. */
+    class Track(private val ch: FileChannel, val frames: Int) {
+        @Volatile private var ranges = LongArray(0)
+        @Volatile var complete = false
+        fun publish(r: LongArray) { ranges = r }
+        /** نهاية المدى الجاهز اللي فيه f، أو -1. */
+        fun readyEnd(f: Long): Long {
+            val r = ranges
+            var lo = 0; var hi = r.size / 2 - 1
+            while (lo <= hi) {
+                val m = (lo + hi) ushr 1
+                if (f < r[2 * m]) hi = m - 1 else if (f >= r[2 * m + 1]) lo = m + 1 else return r[2 * m + 1]
+            }
+            return -1
+        }
+        fun read(from: Long, n: Int, dst: ShortArray) {
+            java.util.Arrays.fill(dst, 0, 2 * n, 0)
+            val a = maxOf(0L, from); val b = minOf(frames.toLong(), from + n)
+            if (b <= a) return
+            val bb = ByteBuffer.allocate(((b - a) * 4).toInt()).order(ByteOrder.LITTLE_ENDIAN)
+            var pos = a * 4
+            while (bb.hasRemaining()) { val k = ch.read(bb, pos); if (k <= 0) break; pos += k }
+            bb.flip()
+            var o = ((a - from) * 2).toInt()
+            while (bb.remaining() >= 2 && o < 2 * n) dst[o++] = bb.short
+        }
+    }
+}

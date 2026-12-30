@@ -16,6 +16,8 @@ android {
         versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("ar")
+        // موبايل عمرو arm64، والتليفون الافتراضي x86_64
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     buildTypes {
         debug {
@@ -36,6 +38,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
+    androidResources { noCompress += listOf("onnx") }
     packaging { resources.excludes += listOf("META-INF/*.md", "META-INF/LICENSE*", "META-INF/NOTICE*") }
     lint { abortOnError = false }
     testOptions { unitTests.isIncludeAndroidResources = true }
@@ -58,6 +61,8 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.5.1")
     implementation("androidx.media3:media3-datasource-okhttp:1.5.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // شيل الموسيقى جوه التليفون (موديل Spleeter في assets/spleeter، بيتنزل وقت البناء ويتأكد ببصمته)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("com.github.TeamNewPipe:NewPipeExtractor:${providers.gradleProperty("newpipe").getOrElse("v0.24.4")}")

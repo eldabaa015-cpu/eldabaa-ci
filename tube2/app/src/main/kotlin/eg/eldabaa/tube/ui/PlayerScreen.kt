@@ -31,6 +31,9 @@ import eg.eldabaa.tube.data.Store
 import eg.eldabaa.tube.net.Extractor
 import eg.eldabaa.tube.net.Playable
 import eg.eldabaa.tube.net.VideoItem
+import eg.eldabaa.tube.pure.PureEngine
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
 
 /** المشغّل غامق دايمًا. التحكم كله على الفيديو ومرة واحدة، وبيختفي بعد 3 ثواني. */
@@ -56,6 +59,7 @@ fun PlayerScreen(
     var scale by remember(video.url) { mutableFloatStateOf(1f) }
     var panX by remember(video.url) { mutableFloatStateOf(0f) }
     var panY by remember(video.url) { mutableFloatStateOf(0f) }
+    val pure by PureEngine.status.collectAsState()
 
     LaunchedEffect(video.url) {
         runCatching { Extractor.load(video.url) }.onSuccess { details = it }
@@ -125,7 +129,18 @@ fun PlayerScreen(
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(12.dp, 10.dp, 12.dp, 2.dp))
         Text(listOf(details?.channel ?: video.channel, Fmt.duration(details?.durationSec ?: video.durationSec)).filter { it.isNotBlank() }.joinToString(" • "),
             color = Color(0xFFB8C4C2), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp))
-        Row(Modifier.padding(8.dp)) {
+        Row(Modifier.padding(8.dp).horizontalScroll(rememberScrollState())) {
+            // شيل الموسيقى: الفيديو شغال بصوته، والنقي بيدخل لوحده أول ما يجهز (من غير وقفة)
+            val pureText = when {
+                !pure.on -> "شيل الموسيقى"
+                pure.error != null -> "شيل الموسيقى (وقف)"
+                pure.working -> "الموسيقى بتتشال ${pure.percent}%"
+                pure.percent >= 100 -> "الموسيقى متشالة"
+                else -> "شيل الموسيقى شغال"
+            }
+            val pureColors = if (pure.on) ButtonDefaults.buttonColors(containerColor = TubeColors.TurquoiseDark) else ButtonDefaults.outlinedButtonColors()
+            OutlinedButton(onClick = { PureEngine.setEnabled(!pure.on) }, colors = pureColors,
+                modifier = Modifier.padding(4.dp).testTag("pureToggle")) { Text(pureText, color = Color.White) }
             OutlinedButton(onClick = { store.toggleLater(video); later = store.isLater(video.url) }, modifier = Modifier.padding(4.dp)) {
                 Text(if (later) "محفوظ لاحقًا" else "شاهد لاحقًا", color = Color.White)
             }
@@ -139,6 +154,7 @@ fun PlayerScreen(
             }, modifier = Modifier.padding(4.dp)) { Text("تحميل", color = Color.White) }
             OutlinedButton(onClick = onPip, modifier = Modifier.padding(4.dp)) { Text("نافذة صغيرة", color = Color.White) }
         }
+        pure.error?.let { Text(it, color = Color(0xFFFFB4A9), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp)) }
         Text("التالي", color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 12.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(details?.related.orEmpty(), key = { it.url }) { v -> VideoRow(v, dark = true) { onOpen(v) } }

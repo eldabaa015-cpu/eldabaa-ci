@@ -10,7 +10,13 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.common.Player
+import android.content.Context
+import eg.eldabaa.tube.pure.PureAudioSink
+import eg.eldabaa.tube.pure.PureEngine
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
@@ -46,7 +52,13 @@ class PlaybackService : MediaSessionService() {
         val http = OkHttpDataSource.Factory(OkDownloader.instance.client).setUserAgent(OkDownloader.USER_AGENT)
         // DefaultDataSource: بيقرا من النت ومن ملفات التليفون (التحميلات) كمان
         val any = DefaultDataSource.Factory(this, http)
-        val player = ExoPlayer.Builder(this)
+        PureEngine.init(this)
+        // كل الصوت بيعدّي على PureAudioSink: لو النقي جاهز للجزء ده بيتحط مكان الأصلي
+        val renderers = object : DefaultRenderersFactory(this) {
+            override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? =
+                super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)?.let { PureAudioSink(it) }
+        }
+        val player = ExoPlayer.Builder(this, renderers)
             .setMediaSourceFactory(TaggedSourceFactory(any, DefaultMediaSourceFactory(any)))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
@@ -54,7 +66,23 @@ class PlaybackService : MediaSessionService() {
             .setSeekForwardIncrementMs(10_000)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = tellPure(mediaItem)
+        })
         session = MediaSession.Builder(this, player).setCallback(Callback()).build()
+    }
+
+    /** بنقول لشيل الموسيقى إيه الفيديو الحالي ومنين يجيب صوته. */
+    private fun tellPure(item: MediaItem?) {
+        val cfg = item?.localConfiguration
+        val tag = cfg?.tag as? StreamTag
+        val uri = cfg?.uri
+        when {
+            item == null || cfg == null -> PureEngine.setCurrent(null, null)
+            tag != null && tag.hls == null && tag.audio != null -> PureEngine.setCurrent(item.mediaId, tag.audio)
+            uri?.scheme == "file" -> uri.path?.let { p -> val f = java.io.File(p); PureEngine.setCurrent("file:$p:${f.length()}:${f.lastModified()}", p) }
+            else -> PureEngine.setCurrent(null, null)
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
