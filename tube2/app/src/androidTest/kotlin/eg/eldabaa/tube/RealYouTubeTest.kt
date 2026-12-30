@@ -1,0 +1,109 @@
+package eg.eldabaa.tube
+
+import android.content.ComponentName
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import androidx.media3.common.MediaItem
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import eg.eldabaa.tube.net.Extractor
+import eg.eldabaa.tube.net.VideoItem
+import eg.eldabaa.tube.player.PlaybackService
+import eg.eldabaa.tube.pure.PureEngine
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * يوتيوب الحقيقي: فيديوهات عشوائية من بحث حقيقي (أناشيد، أغاني، شورتس، كلام بموسيقى، طويل)،
+ * كل واحد بيتشغّل في التطبيق نفسه وشيل الموسيقى شغال، ولازم يكمل من أوله لآخره:
+ * يبدأ فورًا، ما يقفش، والصوت النقي يخلص ويتسمع. النتيجة PASS / FAIL / BLOCKED لكل فيديو.
+ */
+@RunWith(AndroidJUnit4::class)
+class RealYouTubeTest {
+    @get:Rule val notif: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.POST_NOTIFICATIONS)
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private fun <T> main(block: () -> T): T { val box = arrayOfNulls<Any>(1); inst.runOnMainSync { box[0] = block() }; @Suppress("UNCHECKED_CAST") return box[0] as T }
+
+    private val queries = listOf(
+        "أنشودة", "اناشيد اسلامية", "أغنية عربية", "اغاني مصرية", "قصيدة مغناة", "shorts اناشيد",
+        "اعلان تجاري", "فيديو تعليمي بموسيقى", "وصفة طبخ", "قصص اطفال", "قرآن تلاوة", "مقطع مضحك shorts",
+    )
+
+    @Test fun randomRealVideos_endToEnd() {
+        val seed = System.getProperty("tube.seed")?.toLongOrNull() ?: System.currentTimeMillis()
+        val rnd = kotlin.random.Random(seed)
+        val want = 10
+        // 1) نختار فيديوهات من بحث حقيقي
+        val picks = ArrayList<VideoItem>()
+        var blocked: String? = null
+        for (q in queries.shuffled(rnd)) {
+            if (picks.size >= want) break
+            val res = runCatching { runBlocking { Extractor.search(q) } }
+            res.exceptionOrNull()?.let { blocked = "${it.javaClass.simpleName}: ${it.message?.take(160)}"; Log.w("TUBE_RESULT", "real youtube search '$q' failed: $blocked") }
+            val ok = res.getOrNull().orEmpty().filter { it.durationSec in 5..900 && picks.none { p -> p.url == it.url } }
+            ok.shuffled(rnd).firstOrNull()?.let { picks.add(it) }
+        }
+        if (picks.isEmpty()) {
+            Log.i("TUBE_RESULT", "real youtube: BLOCKED (seed=$seed) — youtube refused this runner: $blocked")
+            assumeTrue("يوتيوب رافض الجهاز ده: $blocked", false)
+        }
+        File(ctx.cacheDir, "pure").deleteRecursively()
+        main { PureEngine.init(ctx); PureEngine.setEnabled(true) }
+        val token = SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))
+        val c: MediaController = MediaController.Builder(ctx, token).buildAsync().get(10, java.util.concurrent.TimeUnit.SECONDS)
+        var pass = 0; var fail = 0; var blockedCount = 0
+        for ((i, v) in picks.withIndex()) {
+            PureEngine.pureFrames.set(0)
+            val t0 = System.currentTimeMillis()
+            main {
+                c.setMediaItem(MediaItem.Builder().setMediaId(v.url).setRequestMetadata(
+                    MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse(v.url)).build()).build())
+                c.prepare(); c.play()
+            }
+            while (!main { c.isPlaying } && System.currentTimeMillis() - t0 < 20_000) Thread.sleep(50)
+            val started = System.currentTimeMillis() - t0
+            if (!main { c.isPlaying }) {
+                val err = main { c.playerError?.errorCodeName }
+                val isBlock = err?.contains("BAD_HTTP") == true
+                if (isBlock) blockedCount++ else fail++
+                Log.i("TUBE_RESULT", "real #${i + 1} ${if (isBlock) "BLOCKED" else "FAIL"} start: ${v.durationSec}s short=${v.isShort} err=$err url=${v.url}")
+                continue
+            }
+            // 2) لحد ما الشيل يخلص (أو مهلة على قد طول الفيديو)
+            val limit = 60_000 + v.durationSec * 1500
+            var last = main { c.currentPosition }; var stalls = 0; var err: String? = null
+            while (PureEngine.doneMs < 0 && System.currentTimeMillis() - t0 < limit) {
+                Thread.sleep(1000)
+                PureEngine.status.value.error?.let { err = it }
+                if (err != null) break
+                val pos = main { c.currentPosition }
+                val ended = main { c.playbackState } == androidx.media3.common.Player.STATE_ENDED
+                if (!ended && pos - last < 500) stalls++
+                if (ended) main { c.seekTo(0); c.play() } // فيديو قصير خلص قبل الشيل: نعيده عشان نسمع النقي
+                last = pos
+            }
+            // 3) نسمع النقي فعلًا: نرجع لأول الفيديو ونشغّل 4 ثواني
+            main { c.seekTo(0); c.play() }; Thread.sleep(4000)
+            val pureFrames = PureEngine.pureFrames.get()
+            val done = PureEngine.doneMs; val first = PureEngine.firstReadyMs
+            val ok = err == null && done > 0 && pureFrames > 0 && stalls == 0 && started <= 8000
+            if (ok) pass++ else fail++
+            Log.i("TUBE_RESULT", "real #${i + 1} ${if (ok) "PASS" else "FAIL"}: ${v.durationSec}s short=${v.isShort} start=${started}ms firstPure=${first}ms allPure=${done}ms stalls=$stalls pureFrames=$pureFrames err=$err title=${v.title.take(40)} url=${v.url}")
+        }
+        main { c.stop(); c.release(); PureEngine.setCurrent(null, null); PureEngine.setEnabled(false) }
+        Log.i("TUBE_RESULT", "real youtube summary (seed=$seed): PASS $pass / FAIL $fail / BLOCKED $blockedCount of ${picks.size}")
+        assumeTrue("يوتيوب رفض كل التشغيلات", pass + fail > 0)
+        assertEquals("فيديوهات فشلت: $fail", 0, fail)
+    }
+}
