@@ -7,6 +7,8 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -42,8 +44,10 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         val http = OkHttpDataSource.Factory(OkDownloader.instance.client).setUserAgent(OkDownloader.USER_AGENT)
+        // DefaultDataSource: بيقرا من النت ومن ملفات التليفون (التحميلات) كمان
+        val any = DefaultDataSource.Factory(this, http)
         val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(TaggedSourceFactory(http, DefaultMediaSourceFactory(http)))
+            .setMediaSourceFactory(TaggedSourceFactory(any, DefaultMediaSourceFactory(any)))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setSeekBackIncrementMs(10_000)
@@ -98,7 +102,7 @@ class PlaybackService : MediaSessionService() {
 /** فيديو وصوت منفصلين بيتدمجوا في مصدر واحد، والباقي بيروح للمصنع العادي. */
 @OptIn(UnstableApi::class)
 private class TaggedSourceFactory(
-    private val http: OkHttpDataSource.Factory,
+    private val http: DataSource.Factory,
     private val fallback: DefaultMediaSourceFactory,
 ) : MediaSource.Factory {
     override fun setDrmSessionManagerProvider(p: DrmSessionManagerProvider) = apply { fallback.setDrmSessionManagerProvider(p) }

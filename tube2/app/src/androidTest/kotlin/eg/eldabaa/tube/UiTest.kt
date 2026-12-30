@@ -5,11 +5,13 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
+import androidx.test.rule.GrantPermissionRule
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class UiTest {
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 0) val notif: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.POST_NOTIFICATIONS)
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun arabicTabsAndSearchExist() {
         rule.onNodeWithText("الرئيسية").assertIsDisplayed()

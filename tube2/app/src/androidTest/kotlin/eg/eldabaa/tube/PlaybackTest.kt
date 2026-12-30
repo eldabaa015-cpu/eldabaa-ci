@@ -12,7 +12,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eg.eldabaa.tube.player.PlaybackService
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import androidx.test.rule.GrantPermissionRule
 import org.junit.runner.RunWith
 import java.io.File
 import java.nio.ByteBuffer
@@ -23,6 +25,7 @@ import kotlin.math.sin
 /** تجربة حقيقية على التليفون الافتراضي: الخدمة بتشغّل فورًا وبتكمل في الخلفية. */
 @RunWith(AndroidJUnit4::class)
 class PlaybackTest {
+    @get:Rule(order = 0) val notif: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.POST_NOTIFICATIONS)
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private val inst = InstrumentationRegistry.getInstrumentation()
 
