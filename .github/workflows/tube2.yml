@@ -23,7 +23,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: موديل شيل الموسيقى (بالبصمة)
         run: bash scripts/get-model.sh
-      - run: ./gradlew :core:test -Dfuzz.n=100000 -Dspleeter.dir=$PWD/models/sherpa-onnx-spleeter-2stems-fp16 --no-daemon
+      - name: أغاني حقيقية للقياس (MUSDB18 مقاطع 7 ثواني)
+        run: bash scripts/get-musdb.sh || echo "MUSDB ما نزلش"
+      - run: ./gradlew :core:test -Dfuzz.n=100000 -Dspleeter.dir=$PWD/models/sherpa-onnx-spleeter-2stems-fp16 -Dmusdb.dir=$PWD/models/musdb --no-daemon
       - if: always()
         run: grep -h -o 'RESULT[^<]*' core/build/test-results/test/*.xml | tee -a "$GITHUB_STEP_SUMMARY"
 
