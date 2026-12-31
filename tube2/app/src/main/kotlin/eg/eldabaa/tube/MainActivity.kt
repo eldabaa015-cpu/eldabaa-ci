@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
         val store = Store.get(this)
         if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         handleIntent(intent)
+        eg.eldabaa.tube.update.Updater.check(this)   // تحديث تلقائي كل ما البرنامج يفتح
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 TubeTheme {
@@ -90,11 +92,17 @@ class MainActivity : ComponentActivity() {
                             NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Avatar(account?.photo, 26) }, label = { Text("أنا") })
                         }
                     }) { pad ->
-                        Box(Modifier.padding(pad)) {
-                            when (tab) {
-                                0 -> HomeScreen(store, ::open, ::askVoice, voiceText)
-                                1 -> ShortsScreen(store, controller) { list, i -> reel = list to i }
-                                else -> ProfileScreen(store, ::open, { channel = it }) { site = it }
+                        Column(Modifier.padding(pad)) {
+                            // لو فيه تحديث: يبان فوق في أي تاب، بنسبة التحميل
+                            val up by eg.eldabaa.tube.update.Updater.state.collectAsState()
+                            if (up is eg.eldabaa.tube.update.Updater.State.Available || up is eg.eldabaa.tube.update.Updater.State.Downloading || up is eg.eldabaa.tube.update.Updater.State.Ready)
+                                Box(Modifier.padding(horizontal = 16.dp)) { UpdateRow() }
+                            Box(Modifier.weight(1f)) {
+                                when (tab) {
+                                    0 -> HomeScreen(store, ::open, ::askVoice, voiceText)
+                                    1 -> ShortsScreen(store, controller) { list, i -> reel = list to i }
+                                    else -> ProfileScreen(store, ::open, { channel = it }) { site = it }
+                                }
                             }
                         }
                     }

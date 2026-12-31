@@ -130,6 +130,28 @@ fun SettingsScreen() {
                 }
             }
         }
-        item { Text("النسخة ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, modifier = Modifier.padding(vertical = 12.dp)) }
+        item { Text("النسخة ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp)) }
+        item { UpdateRow() }
+    }
+}
+
+/** صف التحديث: يدوّر، ولو فيه نسخة أعلى ينزّلها بنسبة % ويثبّتها. */
+@Composable
+fun UpdateRow() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val st by eg.eldabaa.tube.update.Updater.state.collectAsState()
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("update")) {
+        when (val s = st) {
+            is eg.eldabaa.tube.update.Updater.State.Idle -> TextButton(onClick = { eg.eldabaa.tube.update.Updater.check(ctx) }) { Text("دوّر على تحديث") }
+            is eg.eldabaa.tube.update.Updater.State.Checking -> { Text("بيدوّر على تحديث"); LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            is eg.eldabaa.tube.update.Updater.State.UpToDate -> Text("معاك أحدث نسخة")
+            is eg.eldabaa.tube.update.Updater.State.Available -> Button(onClick = { eg.eldabaa.tube.update.Updater.download(ctx, s.u) }) { Text("نزّل النسخة ${s.u.name}") }
+            is eg.eldabaa.tube.update.Updater.State.Downloading -> {
+                Text("بينزّل النسخة ${s.u.name}: ${s.percent}%")
+                LinearProgressIndicator(progress = { s.percent / 100f }, modifier = Modifier.fillMaxWidth())
+            }
+            is eg.eldabaa.tube.update.Updater.State.Ready -> Button(onClick = { eg.eldabaa.tube.update.Updater.install(ctx, s.file) }) { Text("ثبّت النسخة ${s.u.name}") }
+            is eg.eldabaa.tube.update.Updater.State.Failed -> { Text(s.arabic, color = MaterialTheme.colorScheme.error); TextButton(onClick = { eg.eldabaa.tube.update.Updater.check(ctx) }) { Text("جرّب تاني") } }
+        }
     }
 }
