@@ -6,8 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,24 +43,47 @@ fun ShortsScreen(store: Store, controller: MediaController?, onReel: (List<Video
     val hist by store.watchHistory.collectAsState()
     var items by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(attempt) {
+        loading = true
         val seeds = hist.take(3).map { it.title.split(" ").take(3).joinToString(" ") }.filter { it.isNotBlank() }
-        items = Extractor.shorts(seeds + listOf("اناشيد", "مضحك", "طبخ", "معلومات"))
+        items = runCatching { Extractor.shorts(seeds + listOf("اناشيد", "مضحك", "طبخ", "معلومات")) }.getOrDefault(emptyList())
         loading = false
     }
     Box(Modifier.fillMaxSize().testTag("shorts")) {
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
-        if (!loading && items.isEmpty()) Text("الشورتس ما اتحملتش. اتأكد من النت وارجع للصفحة دي تاني.", modifier = Modifier.padding(20.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(2), contentPadding = PaddingValues(6.dp), modifier = Modifier.fillMaxSize()) {
-            items(items, key = { it.url }) { v ->
-                val idx = items.indexOf(v)
+            if (!loading && items.isEmpty()) {
+                // بلاطة رسالة بالعربي بدل شبكة فاضية
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(Modifier.padding(4.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFFF1F3F3)).padding(20.dp).testTag("shortsEmpty"),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("الشورتس مش متاحة دلوقتي. اتأكد من النت وجرّب تاني.", fontSize = 15.sp)
+                        TextButton(onClick = { attempt++ }) { Text("جرّب تاني") }
+                    }
+                }
+            }
+            itemsIndexed(items, key = { _, v -> v.url }) { idx, v ->
+                val available = v.title.isNotBlank()
                 Box(Modifier.padding(4.dp).aspectRatio(9f / 16f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF111111))
-                    .clickable { onReel(items, idx) }.semantics { contentDescription = v.title }) {
-                    AsyncImage(v.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color(0x88000000)).padding(8.dp)) {
-                        Text(v.title, color = Color.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        val views = Fmt.views(v.views)
-                        if (views.isNotEmpty()) Text(views, color = Color(0xFFDDDDDD), fontSize = 11.sp)
+                    .clickable(enabled = available) { onReel(items, idx) }.semantics { contentDescription = v.title }) {
+                    if (!available) {
+                        // فيديو مش متاح (اتمسح أو خاص): رسالة بدل صورة فاضية
+                        Text("الشورت ده مش متاح", color = Color.White, fontSize = 13.sp, modifier = Modifier.align(Alignment.Center).padding(8.dp))
+                    } else {
+                        AsyncImage(thumbOf(v), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color(0x88000000)).padding(8.dp)) {
+                            // المدة تحت على الشمال (في الاتجاه العربي End = الشمال)
+                            val d = Fmt.duration(v.durationSec)
+                            if (d.isNotEmpty()) Text(
+                                d, color = Color.White, fontSize = 11.sp,
+                                modifier = Modifier.align(Alignment.End).background(Color(0xCC000000), RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp).testTag("shortDuration"),
+                            )
+                            Text(v.title, color = Color.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            val views = Fmt.views(v.views)
+                            if (views.isNotEmpty()) Text(views, color = Color(0xFFDDDDDD), fontSize = 11.sp)
+                        }
                     }
                 }
             }

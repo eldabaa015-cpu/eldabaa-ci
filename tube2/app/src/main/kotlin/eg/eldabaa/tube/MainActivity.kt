@@ -22,6 +22,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Slideshow
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,9 +42,11 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import eg.eldabaa.tube.core.VideoLinks
 import eg.eldabaa.tube.data.Store
+import eg.eldabaa.tube.net.Extractor
 import eg.eldabaa.tube.net.VideoItem
 import eg.eldabaa.tube.player.PlaybackService
 import eg.eldabaa.tube.ui.*
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var controller by mutableStateOf<MediaController?>(null)
@@ -68,6 +73,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 TubeTheme {
                     var tab by rememberSaveable { mutableIntStateOf(0) }
+                    val uiScope = rememberCoroutineScope()
                     val playing = current
                     BackHandler(enabled = playing != null || channel != null || reel != null) {
                         when { fullscreen -> setFull(false); channel != null -> channel = null; reel != null -> { reel = null; controller?.pause() }; else -> current = null }
@@ -76,7 +82,12 @@ class MainActivity : ComponentActivity() {
                     val openReel = reel
                     val openSite = site
                     if (openReel != null && openChannel == null) {
-                        ShortsReel(openReel.first, openReel.second, controller, onClose = { reel = null; controller?.pause() }) { v -> store.watched(v) }
+                        ShortsReel(openReel.first, openReel.second, controller, onClose = { reel = null; controller?.pause() }) { v ->
+                            // دوسة اسم القناة في الريل بتفتح القناة (VideoItem ما فيهوش رابط القناة، فبنجيبه من صفحة الفيديو)
+                            uiScope.launch {
+                                runCatching { Extractor.load(v.url) }.getOrNull()?.channelUrl?.let { controller?.pause(); channel = it }
+                            }
+                        }
                     } else if (openChannel != null) {
                         ChannelScreen(openChannel, store, onOpen = { channel = null; open(it) }, onClose = { channel = null })
                     } else if (playing != null) {
@@ -87,8 +98,8 @@ class MainActivity : ComponentActivity() {
                         // 3 أيقونات زي يوتيوب: الرئيسية، شورتس، أنا (بصورة الحساب)
                         val account by store.account.collectAsState()
                         NavigationBar {
-                            NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text("الرئيسية") })
-                            NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Filled.Bolt, null) }, label = { Text("شورتس") })
+                            NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(if (tab == 0) Icons.Filled.Home else Icons.Outlined.Home, null) }, label = { Text("الرئيسية") })
+                            NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(if (tab == 1) Icons.Filled.Slideshow else Icons.Outlined.Slideshow, null) }, label = { Text("شورتس") })
                             NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Avatar(account?.photo, 26) }, label = { Text("أنا") })
                         }
                     }) { pad ->
@@ -99,7 +110,7 @@ class MainActivity : ComponentActivity() {
                                 Box(Modifier.padding(horizontal = 16.dp)) { UpdateRow() }
                             Box(Modifier.weight(1f)) {
                                 when (tab) {
-                                    0 -> HomeScreen(store, ::open, ::askVoice, voiceText)
+                                    0 -> HomeScreen(store, ::open, ::askVoice, voiceText, onSite = { site = it })
                                     1 -> ShortsScreen(store, controller) { list, i -> reel = list to i }
                                     else -> ProfileScreen(store, ::open, { channel = it }) { site = it }
                                 }

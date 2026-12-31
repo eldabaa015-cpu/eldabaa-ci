@@ -47,12 +47,12 @@ data class ChannelPage(val url: String, val name: String, val avatar: String?, v
 object Extractor {
     private val yt get() = ServiceList.YouTube
 
-    /** شورتس: من بحث حقيقي، الفيديوهات القصيرة بس (60 ثانية أو أقل، أو معلّمة شورت). */
+    /** شورتس: من بحث حقيقي، الفيديوهات القصيرة بس (3 دقايق أو أقل زي يوتيوب دلوقتي، أو معلّمة شورت). */
     suspend fun shorts(queries: List<String>): List<VideoItem> = withContext(Dispatchers.IO) {
         val out = LinkedHashMap<String, VideoItem>()
         for (q in queries) {
             runCatching { kotlinx.coroutines.withTimeout(20_000) { search("$q #shorts") } }
-                .onSuccess { l -> l.filter { it.isShort || it.durationSec in 1..60 }.forEach { out.putIfAbsent(it.url, it.copy(isShort = true)) } }
+                .onSuccess { l -> l.filter { it.isShort || it.durationSec in 1..180 }.forEach { out.putIfAbsent(it.url, it.copy(isShort = true)) } }
                 .onFailure { android.util.Log.w("Extractor", "shorts $q", it) }
             if (out.size >= 60) break
         }

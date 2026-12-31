@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,20 +46,19 @@ fun ProfileScreen(store: Store, onOpen: (VideoItem) -> Unit, onChannel: (String)
     val link = rememberAccountLink(store)
     LazyColumn(Modifier.fillMaxSize().testTag("profile")) {
         item {
-            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Avatar(account?.photo, 64)
-                Column(Modifier.padding(horizontal = 12.dp).weight(1f)) {
-                    Text(account?.name ?: "حسابك", fontSize = 20.sp, modifier = Modifier.testTag("accountName"))
-                    Text("${subs.size} اشتراك", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            if (account == null || link.busy) {
-                Button(onClick = link.start, enabled = !link.busy, modifier = Modifier.padding(horizontal = 16.dp).testTag("linkAccount")) {
-                    Text(if (link.busy) "بيربط الحساب" else "اربط حساب يوتيوب")
+            // هيدر الحساب في النص: الصورة، وتحتها الاسم وعدد الاشتراكات
+            Column(Modifier.fillMaxWidth().padding(16.dp).testTag("accountHeader"), horizontalAlignment = Alignment.CenterHorizontally) {
+                Avatar(account?.photo, 80)
+                Text(account?.name ?: "حسابك", fontSize = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp).testTag("accountName"))
+                Text("${subs.size} اشتراك", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (account == null || link.busy) {
+                    Button(onClick = link.start, enabled = !link.busy, modifier = Modifier.padding(top = 10.dp).testTag("linkAccount")) {
+                        Text(if (link.busy) "بيربط الحساب" else "اربط حساب يوتيوب")
+                    }
                 }
             }
             if (link.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp, 8.dp))
-            link.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp, 4.dp).testTag("accountError")) }
+            link.error?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp).testTag("accountError")) }
         }
         if (hist.isNotEmpty()) {
             item { Header("السجل") { page = "library" } }
