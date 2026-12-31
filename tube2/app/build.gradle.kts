@@ -23,7 +23,10 @@ android {
         // Web client ID بتاع مشروع جوجل (رقم عام بيتحط في أي APK، مش سر). لو مش موجود، زرار الحساب بيقول كده بالعربي.
         val webClientId = (project.findProperty("youtubeWebClientId") as String?) ?: System.getenv("YOUTUBE_WEB_CLIENT_ID") ?: ""
         buildConfigField("String", "YOUTUBE_WEB_CLIENT_ID", "\"$webClientId\"")
+        buildConfigField("boolean", "SELF_TEST", "false")
     }
+    // مفتاح التجربة بيوقّع v1 + v2 + v3 (زي النسخ اللي اتركبت على موبايل عمرو قبل كده)
+    signingConfigs.getByName("debug") { enableV1Signing = true; enableV2Signing = true; enableV3Signing = true }
     buildTypes {
         debug {
             // نسخة التجربة تتركب جنب نسخة عمرو، ما تلمسهاش
@@ -31,7 +34,21 @@ android {
             applicationIdSuffix = ".t2test"
             // اسم وأيقونة مختلفين خالص: «تيوب تجربة» بأيقونة برتقالي مربعة
             manifestPlaceholders["appLabel"] = "تيوب تجربة"
+            buildConfigField("boolean", "SELF_TEST", "true")
             versionNameSuffix = "-dev"
+        }
+        // نسخة التجربة اللي بتروح لموبايل عمرو: نفس نوع النسخة الحقيقية (release، مش debuggable، مضغوطة)،
+        // بحزمة واسم وأيقونة مختلفين، وموقّعة بمفتاح التجربة. فيها زرار «جرّب 10 فيديوهات».
+        create("staging") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".t2test"
+            versionNameSuffix = "-test"
+            manifestPlaceholders["appLabel"] = "تيوب تجربة"
+            buildConfigField("boolean", "SELF_TEST", "true")
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            ndk { abiFilters.clear(); abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+            matchingFallbacks += listOf("release")
         }
         release {
             // موبايل عمرو arm64 بس: النسخة الحقيقية أخف

@@ -58,11 +58,15 @@ jobs:
       - name: نسخة التجربة (debug، بتتركب جنب نسخة عمرو) كـrelease عشان تتنزل
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          ./gradlew :app:assembleStaging --no-daemon
           T=tube-test-${GITHUB_SHA::7}
-          cp app/build/outputs/apk/debug/app-debug.apk "EldabaaTube-test-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/staging/app-staging.apk "EldabaaTube-test-${GITHUB_SHA::7}.apk"
+          mkdir -p staging && cp app/build/outputs/apk/staging/app-staging.apk staging/
           sha256sum EldabaaTube-test-*.apk | tee -a "$GITHUB_STEP_SUMMARY"
           unzip -l EldabaaTube-test-*.apk | grep -o 'lib/[^/]*/' | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY"
           gh release create "$T" EldabaaTube-test-*.apk --prerelease --target "$GITHUB_SHA" --title "نسخة تجربة ${GITHUB_SHA::7}" --notes "نسخة تجربة (debug) بتتركب جنب النسخة الأصلية. مش للنشر." || gh release upload "$T" EldabaaTube-test-*.apk --clobber
+      - uses: actions/upload-artifact@v4
+        with: { name: tube-staging-apk, path: tube2/staging/app-staging.apk, retention-days: 14 }
       - uses: actions/upload-artifact@v4
         with: { name: tube-debug-apk, path: tube2/app/build/outputs/apk/debug/*.apk, retention-days: 14 }
 
@@ -75,11 +79,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 29, arch: x86 }
+          - { api: 29, arch: x86_64 }
           - { api: 34, arch: x86_64 }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: tube-debug-apk, path: apk }
+        with: { name: tube-staging-apk, path: apk }
       - name: تشغيل KVM
         working-directory: .
         run: |
@@ -95,7 +99,7 @@ jobs:
           working-directory: .
           script: |
             ls -la apk
-            adb install -r apk/app-debug.apk 2>&1 | tee install.txt
+            adb install -r apk/app-staging.apk 2>&1 | tee install.txt
             grep -q Success install.txt
             adb shell monkey -p com.eldabaa.amrtube.f41.t2test -c android.intent.category.LAUNCHER 1
             sleep 15
