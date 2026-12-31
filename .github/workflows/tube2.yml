@@ -61,9 +61,48 @@ jobs:
           T=tube-test-${GITHUB_SHA::7}
           cp app/build/outputs/apk/debug/app-debug.apk "EldabaaTube-test-${GITHUB_SHA::7}.apk"
           sha256sum EldabaaTube-test-*.apk | tee -a "$GITHUB_STEP_SUMMARY"
+          unzip -l EldabaaTube-test-*.apk | grep -o 'lib/[^/]*/' | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY"
           gh release create "$T" EldabaaTube-test-*.apk --prerelease --target "$GITHUB_SHA" --title "نسخة تجربة ${GITHUB_SHA::7}" --notes "نسخة تجربة (debug) بتتركب جنب النسخة الأصلية. مش للنشر." || gh release upload "$T" EldabaaTube-test-*.apk --clobber
       - uses: actions/upload-artifact@v4
         with: { name: tube-debug-apk, path: tube2/app/build/outputs/apk/debug/*.apk, retention-days: 14 }
+
+  install-check:
+    name: تركيب نسخة التجربة بـadb (أندرويد ${{ matrix.api }} ${{ matrix.arch }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 29, arch: x86 }
+          - { api: 34, arch: x86_64 }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: tube-debug-apk, path: apk }
+      - name: تشغيل KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: ${{ matrix.arch }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: .
+          script: |
+            ls -la apk
+            adb install -r apk/app-debug.apk 2>&1 | tee install.txt
+            grep -q Success install.txt
+            adb shell monkey -p com.eldabaa.amrtube.f41.t2test -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell pidof com.eldabaa.amrtube.f41.t2test | tee pid.txt
+            test -s pid.txt
+            adb shell dumpsys package com.eldabaa.amrtube.f41.t2test | grep -E "versionCode|primaryCpuAbi" | tee -a install.txt
+            echo "INSTALL OK api=${{ matrix.api }} ${{ matrix.arch }}: $(cat install.txt | tr '\n' ' ')" >> "$GITHUB_STEP_SUMMARY"
 
   emulator:
     name: تجربة على تليفون افتراضي (أندرويد 14)

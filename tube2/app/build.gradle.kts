@@ -17,7 +17,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("ar")
         // موبايل عمرو arm64، والتليفون الافتراضي x86_64
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        // كل أنواع الموبايلات: 64 و32 بت (موبايلات كتير لسه 32 بت)، والمحاكي x86
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
+        manifestPlaceholders["appLabel"] = "@string/app_name"
         // Web client ID بتاع مشروع جوجل (رقم عام بيتحط في أي APK، مش سر). لو مش موجود، زرار الحساب بيقول كده بالعربي.
         val webClientId = (project.findProperty("youtubeWebClientId") as String?) ?: System.getenv("YOUTUBE_WEB_CLIENT_ID") ?: ""
         buildConfigField("String", "YOUTUBE_WEB_CLIENT_ID", "\"$webClientId\"")
@@ -27,11 +29,13 @@ android {
             // نسخة التجربة تتركب جنب نسخة عمرو، ما تلمسهاش
             // حزمة مستقلة تمامًا (.t2test) عشان ما تتصادمش مع أي نسخة تجربة قديمة من خطوط تانية على موبايل عمرو
             applicationIdSuffix = ".t2test"
+            // اسم وأيقونة مختلفين خالص: «تيوب تجربة» بأيقونة برتقالي مربعة
+            manifestPlaceholders["appLabel"] = "تيوب تجربة"
             versionNameSuffix = "-dev"
         }
         release {
             // موبايل عمرو arm64 بس: النسخة الحقيقية أخف
-            ndk { abiFilters.clear(); abiFilters += listOf("arm64-v8a") }
+            ndk { abiFilters.clear(); abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
