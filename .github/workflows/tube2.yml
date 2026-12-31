@@ -66,7 +66,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: موديل شيل الموسيقى (بالبصمة)
         run: bash scripts/get-model.sh
-      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon || (sleep 30 && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon)
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -83,6 +83,7 @@ jobs:
             adb logcat -c
             timeout 35m ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=eg.eldabaa.tube.RealYouTubeTest --no-daemon || echo "REAL_YOUTUBE_FAILED" >> results.txt
             adb logcat -d -s TUBE_RESULT >> results.txt || true
+            if grep -q "REAL_YOUTUBE_FAILED\|real youtube gate: FAIL" results.txt; then echo "تجربة يوتيوب الحقيقي فشلت"; exit 1; fi
       - if: always()
         run: |
           cat results.txt 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true

@@ -41,7 +41,7 @@ class RealYouTubeTest {
     )
 
     @Test fun randomRealVideos_endToEnd() {
-        val seed = System.getProperty("tube.seed")?.toLongOrNull() ?: System.currentTimeMillis()
+        val seed = InstrumentationRegistry.getArguments().getString("tube.seed")?.toLongOrNull() ?: System.currentTimeMillis()
         val rnd = kotlin.random.Random(seed)
         val want = 8
         val budgetEnd = System.currentTimeMillis() + 25 * 60_000L   // مهلة كلية: التجربة ما تعلقش الـCI
@@ -91,9 +91,10 @@ class RealYouTubeTest {
                 if (err != null) break
                 val pos = main { c.currentPosition }
                 val ended = main { c.playbackState } == androidx.media3.common.Player.STATE_ENDED
-                if (!ended && pos - last < 500) stalls++
-                if (ended) main { c.seekTo(0); c.play() } // فيديو قصير خلص قبل الشيل: نعيده عشان نسمع النقي
-                last = pos
+                val playing = main { c.isPlaying }
+                if (!ended && playing.not() && pos - last < 500) stalls++
+                if (ended) { main { c.seekTo(0); c.play() }; last = 0 } // فيديو قصير خلص قبل الشيل: نعيده (والعداد يبدأ من الأول)
+                else last = pos
             }
             // 3) نسمع النقي فعلًا: نرجع لأول الفيديو ونشغّل 4 ثواني
             main { c.seekTo(0); c.play() }; Thread.sleep(4000)
@@ -105,7 +106,8 @@ class RealYouTubeTest {
         }
         main { c.stop(); c.release(); PureEngine.setCurrent(null, null); PureEngine.setEnabled(false) }
         Log.i("TUBE_RESULT", "real youtube summary (seed=$seed): PASS $pass / FAIL $fail / BLOCKED $blockedCount of ${picks.size}")
-        assumeTrue("يوتيوب رفض كل التشغيلات", pass + fail > 0)
+        // البوابة: 8 PASS وصفر FAIL. أي BLOCKED/SKIPPED يخلي النتيجة BLOCKED مش PASS
+        Log.i("TUBE_RESULT", "real youtube gate: " + when { fail > 0 -> "FAIL"; pass >= want -> "PASS"; else -> "BLOCKED" } + " ($pass/$want)")
         assertEquals("فيديوهات فشلت: $fail", 0, fail)
     }
 }

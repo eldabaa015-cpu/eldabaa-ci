@@ -40,7 +40,7 @@ object GoogleAccount {
 
     fun authorize(activity: Activity, account: String): Step = try {
         val req = AuthorizationRequest.builder().setAccount(Account(account, "com.google"))
-            .setRequestedScopes(listOf(Scope(AccountGate.SCOPE))).build()
+            .setRequestedScopes(listOf(Scope(AccountGate.SCOPE), Scope("email"))).build()  // email عشان نقدر نتأكد إن التصريح لنفس الحساب
         stepOf(Tasks.await(Identity.getAuthorizationClient(activity).authorize(req)), account)
     } catch (e: Throwable) { failOf(e) }
 

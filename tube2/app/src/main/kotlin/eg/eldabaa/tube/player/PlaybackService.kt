@@ -82,7 +82,8 @@ class PlaybackService : MediaSessionService() {
             item == null || cfg == null -> PureEngine.setCurrent(null, null)
             tag != null && tag.hls == null && tag.audio != null -> PureEngine.setCurrent(item.mediaId, tag.audio)
             uri?.scheme == "file" -> uri.path?.let { p -> val f = java.io.File(p); PureEngine.setCurrent("file:$p:${f.length()}:${f.lastModified()}", p) }
-            else -> PureEngine.setCurrent(null, null)
+            // بث مباشر أو فيديو مالوش صوت منفصل: نقول للمستخدم بالعربي بدل ما يفضل مستني من غير نسبة
+            else -> { PureEngine.setCurrent(null, null); PureEngine.noSource() }
         }
     }
 

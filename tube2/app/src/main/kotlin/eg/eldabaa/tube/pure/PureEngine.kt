@@ -83,6 +83,12 @@ object PureEngine {
     /** الصوت النقي الكامل للفيديو ده لو خلص (للتحميل من غير موسيقى). */
     fun completeFor(key: String): Track? = track?.takeIf { it.key == key && it.complete }
 
+    /** أي كتابة للحالة من شغل فيديو قديم بتتشال: الحالة والأرقام دايمًا للفيديو اللي شغال دلوقتي بس. */
+    /** الفيديو ده مينفعش يتشال منه الموسيقى (بث مباشر مثلًا): رسالة واضحة، والفيديو شغال بصوته. */
+    @Synchronized fun noSource() { if (enabled) _status.value = Status(on = true, error = "الفيديو ده بث مباشر، شيل الموسيقى مش متاح فيه. شغال بصوته العادي") }
+
+    @Synchronized private fun post(key: String, st: Status) { if (activeKey == key) _status.value = st }
+
     private fun retire(t: Track?) { if (t != null) scope.launch { delay(2000); t.close() } }
 
     private fun start(key: String, source: String) {
@@ -98,13 +104,14 @@ object PureEngine {
             catch (e: CancellationException) { throw e }
             catch (e: Throwable) {
                 Log.e(TAG, "شيل الموسيقى فشل", e)
-                _status.value = Status(on = true, error = "شيل الموسيقى وقف، الفيديو شغال بصوته العادي")
+                post(key, Status(on = true, error = "شيل الموسيقى وقف، الفيديو شغال بصوته العادي"))
             }
         }
     }
 
     private suspend fun process(key: String, source: String, t0: Long) {
-        _status.value = Status(on = true, working = true, percent = 0)
+        post(key, Status(on = true, working = true, percent = 0))
+        mutedWindows = 0
         val d = dir()
         val idx = File(d, "index.json")
         val index = runCatching { JSONObject(idx.readText()) }.getOrDefault(JSONObject())
@@ -118,8 +125,9 @@ object PureEngine {
             if (f.length() != frames * 4L) { Log.w(TAG, "كاش ناقص ${f.length()} من ${frames * 4L}، هيتعمل من الأول"); f.delete(); metaFile(sha).delete(); return false }
             f.setLastModified(System.currentTimeMillis())
             track = Track(RandomAccessFile(f, "r").channel, frames, f, key).also { it.publish(longArrayOf(0, frames.toLong())); it.complete = true }
+            if (activeKey != key) return true
             firstReadyMs = (System.nanoTime() - t0) / 1_000_000; doneMs = firstReadyMs
-            _status.value = Status(on = true, working = false, percent = 100)
+            post(key, Status(on = true, working = false, percent = 100))
             return true
         }
         index.optString(key).takeIf { it.isNotEmpty() }?.let { if (openDone(it)) return }
@@ -164,10 +172,14 @@ object PureEngine {
                     if (restored > 0) { mutedWindows += restored; Log.w(TAG, "جزء $i: $restored نافذة كانت هتتكتم ورجعت للأصلي") }
                     asm.accept(i, vl, vr); done[i] = true
                     t.publish(asm.ready.ranges().flatMap { listOf(it.first, it.second) }.toLongArray())
-                    if (firstReadyMs < 0) firstReadyMs = (System.nanoTime() - t0) / 1_000_000
-                    _status.value = Status(on = true, working = true, percent = (asm.ready.covered() * 100 / maxOf(1, total44)).toInt())
+                    if (firstReadyMs < 0 && activeKey == key) firstReadyMs = (System.nanoTime() - t0) / 1_000_000
+                    post(key, Status(on = true, working = true, percent = (asm.ready.covered() * 100 / maxOf(1, total44)).toInt()))
                 }
+                // 100% يعني كل فريم في الفيديو اتعمله نقي، مش آخر جزء وخلاص
+                if (asm.ready.covered().toLong() != total44.toLong()) error("النقي غطى ${asm.ready.covered()} من $total44")
             }
+            currentCoroutineContext().ensureActive()
+            if (activeKey != key) throw CancellationException("فيديو تاني")
             ok = true
         } finally {
             inCh.close(); pcm.delete()
@@ -183,7 +195,7 @@ object PureEngine {
             if (!tmp.renameTo(metaFile(sha))) tmp.delete()
         } else Log.w(TAG, "الملف النقي ما اتحفظش في الكاش (حجم ${part.length()} من ${total44 * 4L}); الصوت شغال من الذاكرة بس")
         t.complete = true
-        _status.value = Status(on = true, working = false, percent = 100)
+        post(key, Status(on = true, working = false, percent = 100))
         Log.i(TAG, "خلص: أول جزء ${firstReadyMs}ms، الكل ${doneMs}ms، ${plan.count} جزء، rate=$rate")
         trimCache(d)
     }
@@ -214,27 +226,8 @@ object PureEngine {
 
     private fun toS(x: Float): Short = (x.coerceIn(-1f, 1f) * 32767).toInt().toShort()
 
-    private fun download(url: String, f: File) {
-        val client = OkDownloader.instance.client
-        val chunk = 4L * 1024 * 1024
-        f.outputStream().use { os ->
-            var pos = 0L; var total = -1L
-            while (total < 0 || pos < total) {
-                val req = Request.Builder().url(url).header("User-Agent", OkDownloader.USER_AGENT)
-                    .header("Range", "bytes=$pos-${pos + chunk - 1}").build()
-                client.newCall(req).execute().use { resp ->
-                    if (resp.code !in listOf(200, 206)) error("تحميل الصوت رجع ${resp.code}")
-                    val body = resp.body ?: error("مفيش صوت")
-                    if (resp.code == 200) { body.byteStream().copyTo(os); return }
-                    total = resp.header("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: -1L
-                    val n = body.byteStream().copyTo(os)
-                    if (n == 0L) return
-                    pos += n
-                    if (total < 0) return
-                }
-            }
-        }
-    }
+    /** نفس تحميل الفيديو المحروس: كل جزء من مكانه، والحجم كامل، وإلا يفشل (مفيش صوت ناقص يتعلن 100%). */
+    private fun download(url: String, f: File) = eg.eldabaa.tube.net.HdDownload.fetch(url, f) {}
 
     private fun trimCache(d: File) {
         val files = d.listFiles { f -> f.name.endsWith(".pure") }?.sortedBy { it.lastModified() } ?: return

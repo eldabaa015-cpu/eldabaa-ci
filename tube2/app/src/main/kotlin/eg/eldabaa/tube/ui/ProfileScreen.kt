@@ -121,7 +121,7 @@ fun DownloadsScreen() {
     val prog by eg.eldabaa.tube.net.HdDownload.progress.collectAsState()
     val names by eg.eldabaa.tube.net.HdDownload.names.collectAsState()
     LazyColumn(Modifier.fillMaxSize().padding(16.dp).testTag("downloads")) {
-        if (prog.isEmpty()) item { Text("مفيش تحميل شغال دلوقتي. اللي اتحمل موجود في التنزيلات/EldabaaTube.") }
+        if (prog.isEmpty()) item { Text("مفيش تحميل شغال دلوقتي. اللي اتحمل موجود في مجلد التنزيلات على التليفون.") }
         items(prog.entries.toList(), key = { it.key }) { (k, pc) ->
             Column(Modifier.padding(vertical = 8.dp)) {
                 Text(names[k] ?: "فيديو", maxLines = 1, overflow = TextOverflow.Ellipsis)
