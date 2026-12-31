@@ -132,6 +132,16 @@ fun SettingsScreen() {
         }
         item { Text("النسخة ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp)) }
         item { UpdateRow() }
+        // نسخة التجربة بس: تجربة شيل الموسيقى على فيديوهات يوتيوب حقيقية عشوائية من الموبايل نفسه
+        if (BuildConfig.DEBUG) item {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val running by eg.eldabaa.tube.pure.SelfTest.running.collectAsState()
+            val lines by eg.eldabaa.tube.pure.SelfTest.lines.collectAsState()
+            androidx.compose.foundation.layout.Column(Modifier.padding(vertical = 8.dp).testTag("selfTest")) {
+                Button(onClick = { eg.eldabaa.tube.pure.SelfTest.run(ctx) }, enabled = !running) { Text(if (running) "التجربة شغالة" else "جرّب 10 فيديوهات يوتيوب حقيقية") }
+                lines.forEach { Text(it, fontSize = 12.sp) }
+            }
+        }
     }
 }
 

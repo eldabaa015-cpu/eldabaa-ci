@@ -75,7 +75,8 @@ class RealYouTubeTest {
                 var c: Throwable? = preErr; val chain = StringBuilder()
                 while (c != null) { chain.append(c.javaClass.simpleName).append(": ").append(c.message?.take(140)).append(" <- "); c = c.cause }
                 val why = chain.toString()
-                val isBlock = Regex("SignInConfirmNotBot|ReCaptcha|not a bot|Sign in|LOGIN_REQUIRED|403|429", RegexOption.IGNORE_CASE).containsMatchIn(why)
+                // فيديو اتشال أو مقفول في البلد = مش عيب فينا، بيتسجل BLOCKED بسببه
+                val isBlock = Regex("SignInConfirmNotBot|ReCaptcha|not a bot|Sign in|LOGIN_REQUIRED|403|429|ContentNotAvailable|UNPLAYABLE|GeographicRestriction|AgeRestricted|Private", RegexOption.IGNORE_CASE).containsMatchIn(why)
                 if (isBlock) blockedCount++ else fail++
                 Log.i("TUBE_RESULT", "real #${i + 1} ${if (isBlock) "BLOCKED" else "FAIL"} load ${System.currentTimeMillis() - tl}ms: $why url=${v.url}")
                 continue
