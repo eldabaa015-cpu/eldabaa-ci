@@ -5,3 +5,7 @@
 -dontwarn java.beans.**
 -dontwarn org.jsoup.**
 -keep class ai.onnxruntime.** { *; }
+
+# Credential Manager (دخول جوجل)
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

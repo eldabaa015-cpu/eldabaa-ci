@@ -18,6 +18,9 @@ android {
         resourceConfigurations += listOf("ar")
         // موبايل عمرو arm64، والتليفون الافتراضي x86_64
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        // Web client ID بتاع مشروع جوجل (رقم عام بيتحط في أي APK، مش سر). لو مش موجود، زرار الحساب بيقول كده بالعربي.
+        val webClientId = (project.findProperty("youtubeWebClientId") as String?) ?: System.getenv("YOUTUBE_WEB_CLIENT_ID") ?: ""
+        buildConfigField("String", "YOUTUBE_WEB_CLIENT_ID", "\"$webClientId\"")
     }
     buildTypes {
         debug {
@@ -47,6 +50,11 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    // ربط حساب يوتيوب: Credential Manager للهوية + AuthorizationClient للتصريح (youtube.readonly)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.3")
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")

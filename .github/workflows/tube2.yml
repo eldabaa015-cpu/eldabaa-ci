@@ -10,6 +10,9 @@ concurrency:
 defaults:
   run:
     working-directory: tube2
+env:
+  # رقم عام بيتحط في أي APK (مش سر): Web client بتاع مشروع amrtube-lab
+  YOUTUBE_WEB_CLIENT_ID: 396634919840-bk9cb5rlviod9gc43k88rtubf4kq2ol3.apps.googleusercontent.com
 
 jobs:
   core:

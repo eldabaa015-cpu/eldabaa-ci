@@ -30,6 +30,11 @@ class Store(context: Context) {
         _account.value = a
         prefs.edit().apply { if (a == null) remove("account") else putString("account", JSONObject().put("n", a.name).put("p", a.photo ?: "").put("h", a.handle ?: "").toString()) }.apply()
     }
+    /** اشتراكات الحساب المربوط: بتتضاف للمحلية (اللي اشتركت فيه من التطبيق بيفضل). */
+    fun importSubs(list: List<Channel>) {
+        for (c in list.asReversed()) { subMeta[c.url] = c.name to c.avatar; if (c.url !in subs) subs.add(c.url, atFront = true) }
+        save()
+    }
     fun isSubscribed(url: String) = url in subs
     fun toggleSubscribe(url: String, name: String, avatar: String?) {
         subMeta[url] = name to avatar
