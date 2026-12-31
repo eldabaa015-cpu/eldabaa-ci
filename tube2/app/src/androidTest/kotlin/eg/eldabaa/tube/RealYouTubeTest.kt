@@ -70,8 +70,9 @@ class RealYouTubeTest {
             // قبل التشغيل: بيانات الفيديو نفسها. لو يوتيوب رفض الجهاز ده (بوت/تسجيل دخول/403/429) = BLOCKED بسببه بالظبط، غير كده FAIL
             val tl = System.currentTimeMillis()
             val pre = runCatching { runBlocking { kotlinx.coroutines.withTimeout(40_000) { Extractor.load(v.url) } } }
-            pre.exceptionOrNull()?.let { e ->
-                var c: Throwable? = e; val chain = StringBuilder()
+            val preErr = pre.exceptionOrNull()
+            if (preErr != null) {
+                var c: Throwable? = preErr; val chain = StringBuilder()
                 while (c != null) { chain.append(c.javaClass.simpleName).append(": ").append(c.message?.take(140)).append(" <- "); c = c.cause }
                 val why = chain.toString()
                 val isBlock = Regex("SignInConfirmNotBot|ReCaptcha|not a bot|Sign in|LOGIN_REQUIRED|403|429", RegexOption.IGNORE_CASE).containsMatchIn(why)
