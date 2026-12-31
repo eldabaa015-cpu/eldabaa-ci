@@ -67,6 +67,19 @@ class RealYouTubeTest {
         for ((i, v) in picks.withIndex()) {
             if (System.currentTimeMillis() > budgetEnd) { Log.i("TUBE_RESULT", "real #${i + 1} SKIPPED: time budget over url=${v.url}"); continue }
             PureEngine.pureFrames.set(0)
+            // قبل التشغيل: بيانات الفيديو نفسها. لو يوتيوب رفض الجهاز ده (بوت/تسجيل دخول/403/429) = BLOCKED بسببه بالظبط، غير كده FAIL
+            val tl = System.currentTimeMillis()
+            val pre = runCatching { runBlocking { kotlinx.coroutines.withTimeout(40_000) { Extractor.load(v.url) } } }
+            pre.exceptionOrNull()?.let { e ->
+                var c: Throwable? = e; val chain = StringBuilder()
+                while (c != null) { chain.append(c.javaClass.simpleName).append(": ").append(c.message?.take(140)).append(" <- "); c = c.cause }
+                val why = chain.toString()
+                val isBlock = Regex("SignInConfirmNotBot|ReCaptcha|not a bot|Sign in|LOGIN_REQUIRED|403|429", RegexOption.IGNORE_CASE).containsMatchIn(why)
+                if (isBlock) blockedCount++ else fail++
+                Log.i("TUBE_RESULT", "real #${i + 1} ${if (isBlock) "BLOCKED" else "FAIL"} load ${System.currentTimeMillis() - tl}ms: $why url=${v.url}")
+                continue
+            }
+            Log.i("TUBE_RESULT", "real #${i + 1} load ok ${System.currentTimeMillis() - tl}ms hls=${pre.getOrNull()?.hlsUrl != null} audio=${pre.getOrNull()?.audioUrl != null}")
             val t0 = System.currentTimeMillis()
             main {
                 c.setMediaItem(MediaItem.Builder().setMediaId(v.url).setRequestMetadata(
@@ -76,8 +89,8 @@ class RealYouTubeTest {
             while (!main { c.isPlaying } && System.currentTimeMillis() - t0 < 20_000) Thread.sleep(50)
             val started = System.currentTimeMillis() - t0
             if (!main { c.isPlaying }) {
-                val err = main { c.playerError?.errorCodeName }
-                val isBlock = err?.contains("BAD_HTTP") == true
+                val err = main { c.playerError?.let { "${it.errorCodeName}: ${it.cause?.message?.take(160)}" } } ?: "state=${main { c.playbackState }}"
+                val isBlock = Regex("403|429").containsMatchIn(err)
                 if (isBlock) blockedCount++ else fail++
                 Log.i("TUBE_RESULT", "real #${i + 1} ${if (isBlock) "BLOCKED" else "FAIL"} start: ${v.durationSec}s short=${v.isShort} err=$err url=${v.url}")
                 continue
