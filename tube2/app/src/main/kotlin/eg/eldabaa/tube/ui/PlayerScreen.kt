@@ -64,7 +64,7 @@ fun PlayerScreen(
     var panY by remember(video.url) { mutableFloatStateOf(0f) }
     val pure by PureEngine.status.collectAsState()
     val downloads by HdDownload.progress.collectAsState()
-    val dlPercent = downloads[video.url]
+    val dlPercent = downloads.filterKeys { it.startsWith(video.url + "|") }.values.maxOrNull()
     var dlMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(video.url) {
@@ -72,6 +72,12 @@ fun PlayerScreen(
             details = p
             // فيديو اتفتح من مشاركة (من غير عنوان): نكمّل بياناته في السجل بدل سطر فاضي
             if (video.title.isBlank()) store.watched(video.copy(title = p.title, channel = p.channel, durationSec = p.durationSec, thumb = p.thumb))
+            // اللي بعده: نجيب مصدر صوته ونسلّمه لشيل الموسيقى يجهّزه بعد ما الحالي يخلص
+            p.related.firstOrNull()?.let { n ->
+                runCatching { Extractor.load(n.url) }.getOrNull()?.let { np ->
+                    if (np.hlsUrl == null && np.audioUrl != null) PureEngine.setNext(n.url, np.audioUrl)
+                }
+            }
         }
             .onFailure { android.util.Log.e("Player", "details", it) }
     }
@@ -162,34 +168,25 @@ fun PlayerScreen(
                 Text(if (later) "محفوظ لاحقًا" else "شاهد لاحقًا", color = Color.White)
             }
             Box {
-                OutlinedButton(onClick = { if (dlPercent == null) dlMenu = true }, modifier = Modifier.padding(4.dp).testTag("download")) {
+                OutlinedButton(onClick = { dlMenu = true }, modifier = Modifier.padding(4.dp).testTag("download")) {
                     Text(dlPercent?.let { "بيتحمل $it%" } ?: "تحميل", color = Color.White)
                 }
-                // زي سناب تيوب: فيديو أو صوت بس، ولو الموسيقى اتشالت: من غير موسيقى كمان
-                DropdownMenu(expanded = dlMenu, onDismissRequest = { dlMenu = false }) {
+            }
+            if (dlMenu) {
+                val p = details
+                if (p == null) { LaunchedEffect(Unit) { Toast.makeText(ctx, "استنى ثانية لحد ما الفيديو يحمّل بياناته", Toast.LENGTH_SHORT).show(); dlMenu = false } }
+                else {
                     val pureTrack = PureEngine.completeFor(video.url)
-                    HdDownload.Kind.entries.forEach { kind ->
-                        val needsPure = kind == HdDownload.Kind.VIDEO_PURE || kind == HdDownload.Kind.AUDIO_PURE
-                        DropdownMenuItem(
-                            text = { Text(if (needsPure && pureTrack == null) "${kind.label} (شغّل «شيل الموسيقى» الأول)" else kind.label) },
-                            enabled = !needsPure || pureTrack != null,
-                            modifier = Modifier.testTag("dl_${kind.name}"),
-                            onClick = {
-                                dlMenu = false
-                                scope.launch {
-                                    val p = details ?: runCatching { Extractor.load(video.url) }.getOrNull()
-                                    if (p == null) { Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show(); return@launch }
-                                    val v = p.dlVideoUrl ?: p.muxedUrl; val a = p.dlAudioUrl ?: p.audioUrl
-                                    val needVideo = kind == HdDownload.Kind.VIDEO || kind == HdDownload.Kind.VIDEO_PURE
-                                    if ((needVideo && v == null) || (kind == HdDownload.Kind.AUDIO && a == null)) {
-                                        Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show(); return@launch
-                                    }
-                                    if (kind == HdDownload.Kind.VIDEO && p.dlVideoUrl == null) { enqueueDownload(ctx, p.muxedUrl!!, p.title); return@launch }
-                                    HdDownload.enqueue(ctx, video.url, kind, v, a, p.title, if (p.dlVideoUrl != null) p.dlHeight else 360, pureTrack)
-                                    Toast.makeText(ctx, "التحميل بدأ: ${kind.label}", Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                        )
+                    DownloadSheet(p, pureTrack != null, onDismiss = { dlMenu = false }) { c ->
+                        val a = p.dlAudioUrl ?: p.audioUrl
+                        val v = c.videoUrl ?: p.muxedUrl
+                        val needVideo = c.kind == HdDownload.Kind.VIDEO || c.kind == HdDownload.Kind.VIDEO_PURE
+                        if ((needVideo && v == null) || (c.kind == HdDownload.Kind.AUDIO && a == null) || (c.kind == HdDownload.Kind.VIDEO && a == null)) {
+                            Toast.makeText(ctx, "التحميل مش متاح للفيديو ده", Toast.LENGTH_LONG).show()
+                        } else {
+                            HdDownload.enqueue(ctx, video.url, c.kind, v, a, p.title, c.height, pureTrack)
+                            Toast.makeText(ctx, "التحميل بدأ في الخلفية: ${c.label}. تابعه من «أنا» ← التحميلات", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }

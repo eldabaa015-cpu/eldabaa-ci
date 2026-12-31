@@ -34,7 +34,12 @@ data class Playable(
     val dlVideoUrl: String? = null,
     val dlAudioUrl: String? = null,
     val dlHeight: Int = 0,
+    /** اختيارات التحميل زي سناب تيوب: كل جودة بحجمها قبل الدوس. */
+    val dlVideos: List<DlOpt> = emptyList(),
+    val dlAudioBytes: Long = -1,
 )
+
+data class DlOpt(val height: Int, val url: String, val bytes: Long)
 
 data class ChannelPage(val url: String, val name: String, val avatar: String?, val subscribers: Long, val videos: List<VideoItem>, val shorts: List<VideoItem>)
 
@@ -98,6 +103,11 @@ object Extractor {
             .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && (it.codec?.startsWith("avc") ?: true) && it.height in 1..1080 }
             .maxByOrNull { it.height }
         val dlAudio = info.audioStreams.filter { it.isUrl && it.format == MediaFormat.M4A }.maxByOrNull { it.averageBitrate }
+        // 480p و720p (وأعلى جودة لو مفيش منهم): H.264 mp4 عشان اللزق على التليفون من غير إعادة ضغط
+        val avc = info.videoOnlyStreams.filter { it.isUrl && it.format == MediaFormat.MPEG_4 && (it.codec?.startsWith("avc") ?: true) && it.height in 1..1080 }
+        val opts = listOf(480, 720).mapNotNull { h -> avc.filter { it.height == h }.maxByOrNull { it.bitrate } }
+            .ifEmpty { listOfNotNull(avc.maxByOrNull { it.height }) }
+            .map { DlOpt(it.height, it.content, it.itagItem?.contentLength ?: -1L) }
         Playable(
             pageUrl = pageUrl,
             title = info.name,
@@ -111,6 +121,7 @@ object Extractor {
             related = info.relatedItems.filterIsInstance<StreamInfoItem>().map { it.toItem() },
             channelUrl = info.uploaderUrl?.takeIf { it.isNotEmpty() },
             dlVideoUrl = dlVideo?.content, dlAudioUrl = dlAudio?.content, dlHeight = dlVideo?.height ?: 0,
+            dlVideos = opts, dlAudioBytes = dlAudio?.itagItem?.contentLength ?: -1L,
         )
     }
 

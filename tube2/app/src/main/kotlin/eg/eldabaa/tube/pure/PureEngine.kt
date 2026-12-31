@@ -106,12 +106,23 @@ object PureEngine {
                 Log.e(TAG, "شيل الموسيقى فشل", e)
                 post(key, Status(on = true, error = "شيل الموسيقى وقف، الفيديو شغال بصوته العادي"))
             }
+            // الفيديو الحالي خلص: نجهّز اللي بعده من غير موسيقى في الخلفية، فلما يبدأ يبقى جاهز من أول ثانية
+            val n = next
+            if (n != null && n.first != key && enabled) {
+                runCatching { process(n.first, n.second, System.nanoTime(), bg = true) }
+                    .onSuccess { Log.i(TAG, "التالي اتجهز من غير موسيقى") }
+                    .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "تجهيز التالي وقف", it) }
+            }
         }
     }
 
-    private suspend fun process(key: String, source: String, t0: Long) {
-        post(key, Status(on = true, working = true, percent = 0))
-        mutedWindows = 0
+    /** الفيديو اللي بعده في القايمة (المفتاح + مصدر الصوت): بيتجهز بعد ما الحالي يخلص. */
+    @Volatile private var next: Pair<String, String>? = null
+    fun setNext(key: String?, source: String?) { next = if (key != null && source != null) key to source else null }
+
+    /** bg = تجهيز في الخلفية للفيديو اللي بعده: بيتحفظ في الكاش بس، من غير ما يلمس المشغّل ولا الحالة. */
+    private suspend fun process(key: String, source: String, t0: Long, bg: Boolean = false) {
+        if (!bg) { post(key, Status(on = true, working = true, percent = 0)); mutedWindows = 0 }
         val d = dir()
         val idx = File(d, "index.json")
         val index = runCatching { JSONObject(idx.readText()) }.getOrDefault(JSONObject())
@@ -124,6 +135,7 @@ object PureEngine {
             // ملف ناقص أو قديم ما يتعلنش 100%: لازم حجمه يطابق عدد الفريمات بالظبط
             if (f.length() != frames * 4L) { Log.w(TAG, "كاش ناقص ${f.length()} من ${frames * 4L}، هيتعمل من الأول"); f.delete(); metaFile(sha).delete(); return false }
             f.setLastModified(System.currentTimeMillis())
+            if (bg) return true
             track = Track(RandomAccessFile(f, "r").channel, frames, f, key).also { it.publish(longArrayOf(0, frames.toLong())); it.complete = true }
             if (activeKey != key) return true
             firstReadyMs = (System.nanoTime() - t0) / 1_000_000; doneMs = firstReadyMs
@@ -149,7 +161,7 @@ object PureEngine {
         val part = File(d, "$sha.part")
         val raf = RandomAccessFile(part, "rw").apply { setLength(total44.toLong() * 4) }
         val out = raf.channel
-        val t = Track(out, total44, part, key); track = t
+        val t = Track(out, total44, part, key); if (!bg) track = t
         val inCh = RandomAccessFile(pcm, "r").channel
         var ok = false
         val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
@@ -164,14 +176,15 @@ object PureEngine {
                 val done = BooleanArray(plan.count)
                 while (true) {
                     currentCoroutineContext().ensureActive()
-                    val i = plan.next(playhead44, done) ?: break
+                    val i = plan.next(if (bg) 0 else playhead44, done) ?: break
                     val (l, r) = readInput(inCh, dec.frames, rate, plan.inputStart(i), plan.seg)
                     val (vl, vr) = sp.separate(l, r)
                     // ممنوع الكتم: أي نص ثانية النقي فيها صامت والأصلي مسموع بترجع للأصلي
                     val restored = MuteGuard.apply(vl, l) + MuteGuard.apply(vr, r)
-                    if (restored > 0) { mutedWindows += restored; Log.w(TAG, "جزء $i: $restored نافذة كانت هتتكتم ورجعت للأصلي") }
+                    if (restored > 0 && !bg) { mutedWindows += restored; Log.w(TAG, "جزء $i: $restored نافذة كانت هتتكتم ورجعت للأصلي") }
                     asm.accept(i, vl, vr); done[i] = true
                     t.publish(asm.ready.ranges().flatMap { listOf(it.first, it.second) }.toLongArray())
+                    if (bg) continue
                     if (firstReadyMs < 0 && activeKey == key) firstReadyMs = (System.nanoTime() - t0) / 1_000_000
                     post(key, Status(on = true, working = true, percent = (asm.ready.covered() * 100 / maxOf(1, total44)).toInt()))
                 }
@@ -179,14 +192,14 @@ object PureEngine {
                 if (asm.ready.covered().toLong() != total44.toLong()) error("النقي غطى ${asm.ready.covered()} من $total44")
             }
             currentCoroutineContext().ensureActive()
-            if (activeKey != key) throw CancellationException("فيديو تاني")
+            if (!bg && activeKey != key) throw CancellationException("فيديو تاني")
             ok = true
         } finally {
             inCh.close(); pcm.delete()
             // اتلغى (فيديو تاني أو المفتاح اتقفل): نقفل الملف ونمسح الناقص
             if (!ok) { if (track === t) track = null; retire(t); part.delete() }
         }
-        doneMs = (System.nanoTime() - t0) / 1_000_000
+        if (!bg) doneMs = (System.nanoTime() - t0) / 1_000_000
         out.force(false)
         if (part.length() == total44 * 4L && part.renameTo(finalFile(sha))) {
             t.file = finalFile(sha)
@@ -195,6 +208,7 @@ object PureEngine {
             if (!tmp.renameTo(metaFile(sha))) tmp.delete()
         } else Log.w(TAG, "الملف النقي ما اتحفظش في الكاش (حجم ${part.length()} من ${total44 * 4L}); الصوت شغال من الذاكرة بس")
         t.complete = true
+        if (bg) { t.close(); trimCache(d); return }
         post(key, Status(on = true, working = false, percent = 100))
         Log.i(TAG, "خلص: أول جزء ${firstReadyMs}ms، الكل ${doneMs}ms، ${plan.count} جزء، rate=$rate")
         trimCache(d)

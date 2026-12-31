@@ -28,7 +28,8 @@ object HdDownload {
     enum class Kind(val label: String) { VIDEO("فيديو"), AUDIO("صوت بس"), VIDEO_PURE("فيديو من غير موسيقى"), AUDIO_PURE("صوت بس من غير موسيقى") }
 
     /** pure = الصوت النقي الكامل لو موجود (للنوعين اللي من غير موسيقى). */
-    fun enqueue(ctx: Context, key: String, kind: Kind, videoUrl: String?, audioUrl: String?, title: String, height: Int, pure: eg.eldabaa.tube.pure.PureEngine.Track? = null) {
+    fun enqueue(ctx: Context, url: String, kind: Kind, videoUrl: String?, audioUrl: String?, title: String, height: Int, pure: eg.eldabaa.tube.pure.PureEngine.Track? = null) {
+        val key = "$url|${kind.name}|$height"   // نفس الفيديو بجودتين أو نوعين = تحميلين منفصلين
         if (key in progress.value) return
         val app = ctx.applicationContext
         progress.value = progress.value + (key to 0)
