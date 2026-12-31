@@ -25,7 +25,8 @@ android {
     buildTypes {
         debug {
             // نسخة التجربة تتركب جنب نسخة عمرو، ما تلمسهاش
-            applicationIdSuffix = ".dev"
+            // حزمة مستقلة تمامًا (.t2test) عشان ما تتصادمش مع أي نسخة تجربة قديمة من خطوط تانية على موبايل عمرو
+            applicationIdSuffix = ".t2test"
             versionNameSuffix = "-dev"
         }
         release {
