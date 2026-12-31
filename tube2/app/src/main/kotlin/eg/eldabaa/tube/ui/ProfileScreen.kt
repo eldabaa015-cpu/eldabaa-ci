@@ -34,7 +34,9 @@ fun ProfileScreen(store: Store, onOpen: (VideoItem) -> Unit, onChannel: (String)
     when (page) {
         "subs" -> { SubPage("الاشتراكات", { page = "" }) { SubscriptionsScreen(store, onOpen, onChannel) }; return }
         "library" -> { SubPage("السجل وشاهد لاحقًا", { page = "" }) { LibraryScreen(store, onOpen) }; return }
-        "settings" -> { SubPage("الإعدادات", { page = "" }) { SettingsScreen(onSite) }; return }
+        "settings" -> { SubPage("الإعدادات", { page = "" }) { SettingsScreen() }; return }
+        "downloads" -> { SubPage("التحميلات", { page = "" }) { DownloadsScreen() }; return }
+        "sites" -> { SubPage("المواقع", { page = "" }) { SitesGrid(onSite) }; return }
     }
     val hist by store.watchHistory.collectAsState()
     val subs by store.subscriptions.collectAsState()
@@ -63,9 +65,11 @@ fun ProfileScreen(store: Store, onOpen: (VideoItem) -> Unit, onChannel: (String)
                 }
             }
         }
+        // الترتيب زي ما عمرو قال: الاشتراكات، التحميلات، المكتبة، المواقع، الإعدادات
         item { MenuRow(Icons.Filled.Subscriptions, "الاشتراكات (${subs.size})") { page = "subs" } }
-        item { MenuRow(Icons.Filled.WatchLater, "شاهد لاحقًا والسجل") { page = "library" } }
-        item { MenuRow(Icons.Filled.Download, "التحميلات: التنزيلات/EldabaaTube") { } }
+        item { MenuRow(Icons.Filled.Download, "التحميلات") { page = "downloads" } }
+        item { MenuRow(Icons.Filled.VideoLibrary, "المكتبة: السجل وشاهد لاحقًا") { page = "library" } }
+        item { MenuRow(Icons.Filled.Apps, "المواقع") { page = "sites" } }
         item { MenuRow(Icons.Filled.Settings, "الإعدادات") { page = "settings" } }
     }
 }
@@ -99,5 +103,22 @@ private fun SubPage(title: String, onBack: () -> Unit, content: @Composable () -
             Text(title, fontSize = 18.sp)
         }
         Box(Modifier.weight(1f)) { content() }
+    }
+}
+
+/** التحميلات: اللي شغال دلوقتي بنسبته، والتحميل كمل في الخلفية حتى لو قفلت الصفحة. الملفات في التنزيلات/EldabaaTube. */
+@Composable
+fun DownloadsScreen() {
+    val prog by eg.eldabaa.tube.net.HdDownload.progress.collectAsState()
+    val names by eg.eldabaa.tube.net.HdDownload.names.collectAsState()
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp).testTag("downloads")) {
+        if (prog.isEmpty()) item { Text("مفيش تحميل شغال دلوقتي. اللي اتحمل موجود في التنزيلات/EldabaaTube.") }
+        items(prog.entries.toList(), key = { it.key }) { (k, pc) ->
+            Column(Modifier.padding(vertical = 8.dp)) {
+                Text(names[k] ?: "فيديو", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                LinearProgressIndicator(progress = { pc / 100f }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                Text("$pc%", fontSize = 12.sp)
+            }
+        }
     }
 }

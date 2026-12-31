@@ -111,8 +111,7 @@ fun LibraryScreen(store: Store, onOpen: (VideoItem) -> Unit) {
 }
 
 @Composable
-fun SettingsScreen(onSite: (SiteTile) -> Unit = {}) {
-    var more by rememberSaveable { mutableStateOf(false) }
+fun SettingsScreen() {
     androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             val pure by eg.eldabaa.tube.pure.PureEngine.status.collectAsState()
@@ -132,9 +131,5 @@ fun SettingsScreen(onSite: (SiteTile) -> Unit = {}) {
             }
         }
         item { Text("النسخة ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, modifier = Modifier.padding(vertical = 12.dp)) }
-        item {
-            TextButton(onClick = { more = !more }, modifier = Modifier.testTag("more")) { Text(if (more) "إخفاء المواقع التانية" else "مواقع تانية") }
-        }
-        if (more) item { Box(Modifier.height(520.dp)) { SitesGrid(onSite) } }
     }
 }

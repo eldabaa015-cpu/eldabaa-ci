@@ -114,6 +114,8 @@ object PureEngine {
             val m = runCatching { JSONObject(metaFile(sha).readText()) }.getOrNull() ?: return false
             val f = finalFile(sha); if (!m.optBoolean("complete") || !f.exists()) return false
             val frames = m.getInt("frames")
+            // ملف ناقص أو قديم ما يتعلنش 100%: لازم حجمه يطابق عدد الفريمات بالظبط
+            if (f.length() != frames * 4L) { Log.w(TAG, "كاش ناقص ${f.length()} من ${frames * 4L}، هيتعمل من الأول"); f.delete(); metaFile(sha).delete(); return false }
             f.setLastModified(System.currentTimeMillis())
             track = Track(RandomAccessFile(f, "r").channel, frames, f, key).also { it.publish(longArrayOf(0, frames.toLong())); it.complete = true }
             firstReadyMs = (System.nanoTime() - t0) / 1_000_000; doneMs = firstReadyMs
@@ -174,8 +176,12 @@ object PureEngine {
         }
         doneMs = (System.nanoTime() - t0) / 1_000_000
         out.force(false)
-        part.renameTo(finalFile(sha)); t.file = finalFile(sha)
-        metaFile(sha).writeText(JSONObject().put("frames", total44).put("complete", true).put("model", "spleeter2-fp16").toString())
+        if (part.length() == total44 * 4L && part.renameTo(finalFile(sha))) {
+            t.file = finalFile(sha)
+            val tmp = File(d, "$sha.json.tmp")
+            tmp.writeText(JSONObject().put("frames", total44).put("complete", true).put("model", "spleeter2-fp16").toString())
+            if (!tmp.renameTo(metaFile(sha))) tmp.delete()
+        } else Log.w(TAG, "الملف النقي ما اتحفظش في الكاش (حجم ${part.length()} من ${total44 * 4L}); الصوت شغال من الذاكرة بس")
         t.complete = true
         _status.value = Status(on = true, working = false, percent = 100)
         Log.i(TAG, "خلص: أول جزء ${firstReadyMs}ms، الكل ${doneMs}ms، ${plan.count} جزء، rate=$rate")

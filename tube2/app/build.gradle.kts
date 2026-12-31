@@ -12,8 +12,8 @@ android {
         applicationId = "com.eldabaa.amrtube.f41"
         minSdk = 29
         targetSdk = 35
-        versionCode = 131
-        versionName = "2.1.0"
+        versionCode = 143
+        versionName = "2.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("ar")
         // موبايل عمرو arm64، والتليفون الافتراضي x86_64

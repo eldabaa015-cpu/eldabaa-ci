@@ -22,16 +22,20 @@ class UiTest {
         rule.onNodeWithTag("search").assertExists()
         rule.onNodeWithText("أنا").performClick()
         rule.onNodeWithTag("profile").assertExists()
+        rule.onNodeWithText("التحميلات").performClick()
+        rule.onNodeWithTag("downloads").assertExists()
+        rule.onNodeWithText("رجوع").performClick()
         rule.onNodeWithText("الإعدادات").performClick()
         rule.onNodeWithTag("pureSwitch").assertExists()
         rule.onNodeWithText("النسخة", substring = true).assertExists()
-        rule.onAllNodesWithContentDescription("يوتيوب ميوزك").assertCountEquals(0)   // مطوية
-        rule.onNodeWithTag("more").performClick()
+        rule.onAllNodesWithContentDescription("يوتيوب ميوزك").assertCountEquals(0)   // الإعدادات أساسي بس، مفيش مواقع
+        rule.onNodeWithText("رجوع").performClick()
+        rule.onNodeWithText("المواقع").performClick()
         val names = listOf("يوتيوب", "يوتيوب ميوزك", "فيسبوك", "إنستجرام", "تيك توك", "إكس", "سناب شات", "تليجرام",
             "ساوند كلاود", "فيميو", "ديلي موشن", "تويتش", "بنترست", "ريديت", "ثريدز", "سبوتيفاي")
         var found = 0
         for (n in names) { rule.onNodeWithContentDescription(n).performScrollTo().assertExists(); found++ }
-        android.util.Log.i("TUBE_RESULT", "tabs=3 settings basic, site tiles after expand: $found/16")
+        android.util.Log.i("TUBE_RESULT", "tabs=3 settings basic, profile rows ok, site tiles: $found/16")
     }
 
     @Test fun rotate50TimesNoCrash() {

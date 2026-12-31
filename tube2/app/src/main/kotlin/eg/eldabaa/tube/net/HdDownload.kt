@@ -22,6 +22,8 @@ object HdDownload {
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     /** نسبة التحميل لكل فيديو (بيكمل حتى لو قفلت المشغّل). */
     val progress = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Int>>(emptyMap())
+    /** اسم كل تحميل شغال (للعرض في صفحة التحميلات). */
+    val names = kotlinx.coroutines.flow.MutableStateFlow<Map<String, String>>(emptyMap())
 
     enum class Kind(val label: String) { VIDEO("فيديو"), AUDIO("صوت بس"), VIDEO_PURE("فيديو من غير موسيقى"), AUDIO_PURE("صوت بس من غير موسيقى") }
 
@@ -30,9 +32,10 @@ object HdDownload {
         if (key in progress.value) return
         val app = ctx.applicationContext
         progress.value = progress.value + (key to 0)
+        names.value = names.value + (key to "$title (${kind.label})")
         scope.launch {
             val r = runCatching { saveKind(app, kind, videoUrl, audioUrl, title, pure) { pc -> progress.value = progress.value + (key to pc) } }
-            progress.value = progress.value - key
+            progress.value = progress.value - key; names.value = names.value - key
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 r.onSuccess { name -> android.widget.Toast.makeText(app, "اتحمل (${kind.label}${if (kind == Kind.VIDEO || kind == Kind.VIDEO_PURE) " ${height}p" else ""}): التنزيلات/EldabaaTube", android.widget.Toast.LENGTH_LONG).show() }
                     .onFailure { android.util.Log.e("HdDownload", "فشل", it); android.widget.Toast.makeText(app, "التحميل وقف. دوس «تحميل» تاني", android.widget.Toast.LENGTH_LONG).show() }
@@ -41,7 +44,8 @@ object HdDownload {
     }
 
     suspend fun saveKind(ctx: Context, kind: Kind, videoUrl: String?, audioUrl: String?, title: String, pure: eg.eldabaa.tube.pure.PureEngine.Track?, onProgress: (Int) -> Unit): String = withContext(Dispatchers.IO) {
-        val dir = File(ctx.cacheDir, "dl").apply { mkdirs() }
+        // مجلد لكل تحميل: تحميلين في نفس الوقت ما يمسحوش ملفات بعض
+        val dir = File(ctx.cacheDir, "dl/" + java.util.UUID.randomUUID()).apply { mkdirs() }
         val v = File(dir, "v.part"); val a = File(dir, "a.part"); val out = File(dir, "out.mp4")
         try {
             val name = safeName(title) + (if (kind == Kind.AUDIO_PURE) " - من غير موسيقى" else if (kind == Kind.VIDEO_PURE) " - من غير موسيقى" else "")
@@ -56,7 +60,7 @@ object HdDownload {
             val file = "$name.${if (audioOnly) "m4a" else "mp4"}"
             publish(ctx, out, file, if (audioOnly) "audio/mp4" else "video/mp4")
             onProgress(100); file
-        } finally { v.delete(); a.delete(); out.delete() }
+        } finally { dir.deleteRecursively() }
     }
 
     fun safeName(title: String) = title.replace(Regex("""[\\/:*?"<>|]"""), " ").take(80).trim().ifEmpty { "فيديو" }
@@ -64,9 +68,15 @@ object HdDownload {
     /** بيلزق صورة من ملف وصوت من ملف في mp4 واحد. */
     fun mux(video: File, audio: File, out: File) {
         val mux = MediaMuxer(out.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-        val exs = listOf(video, audio).map { f -> MediaExtractor().apply { setDataSource(f.path); selectTrack(0) } }
+        // نختار التراك بنوعه (صورة/صوت) مش أول تراك وخلاص
+        val idx = IntArray(2)
+        val exs = listOf(video to "video/", audio to "audio/").mapIndexed { k, (f, kind) -> MediaExtractor().apply {
+            setDataSource(f.path)
+            val t = (0 until trackCount).firstOrNull { getTrackFormat(it).getString(android.media.MediaFormat.KEY_MIME).orEmpty().startsWith(kind) }
+                ?: error("الملف مفيهوش ${if (kind == "video/") "صورة" else "صوت"}")
+            selectTrack(t); idx[k] = t } }
         try {
-            val tracks = exs.map { mux.addTrack(it.getTrackFormat(0)) }
+            val tracks = exs.mapIndexed { k, ex -> mux.addTrack(ex.getTrackFormat(idx[k])) }
             mux.start()
             val buf = ByteBuffer.allocate(4 shl 20); val info = MediaCodec.BufferInfo()
             for ((i, ex) in exs.withIndex()) {
@@ -82,26 +92,42 @@ object HdDownload {
         } finally { exs.forEach { it.release() }; runCatching { mux.release() } }
     }
 
-    private fun fetch(url: String, f: File, progress: (Int) -> Unit) {
+    /** تحميل على أجزاء، وكل جزء لازم يبدأ من مكانه بالظبط، والملف لازم يكمل بحجمه الكامل، وإلا يفشل (مفيش ملف ناقص يتحفظ). */
+    internal fun fetch(url: String, f: File, progress: (Int) -> Unit) {
         val client = OkDownloader.instance.client
         val chunk = 8L * 1024 * 1024
+        var pos = 0L; var total = -1L
         f.outputStream().use { os ->
-            var pos = 0L; var total = -1L
             while (total < 0 || pos < total) {
                 val req = Request.Builder().url(url).header("User-Agent", OkDownloader.USER_AGENT)
                     .header("Range", "bytes=$pos-${pos + chunk - 1}").build()
                 client.newCall(req).execute().use { resp ->
-                    if (resp.code !in listOf(200, 206)) error("التحميل رجع ${resp.code}")
                     val body = resp.body ?: error("مفيش بيانات")
-                    if (resp.code == 200) { body.byteStream().copyTo(os); progress(100); return }
-                    total = resp.header("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: -1L
-                    val n = body.byteStream().copyTo(os)
-                    if (n == 0L || total < 0) { progress(100); return }
-                    pos += n
-                    progress((pos * 100 / total).toInt())
+                    when (resp.code) {
+                        200 -> {
+                            if (pos != 0L) error("السيرفر رجّع الملف من الأول في نص التحميل")
+                            val len = body.contentLength()
+                            val n = body.byteStream().copyTo(os)
+                            if (len >= 0 && n != len) error("الملف وصل ناقص ($n من $len)")
+                            pos = n; total = n
+                        }
+                        206 -> {
+                            val cr = resp.header("Content-Range") ?: error("رد جزئي من غير حدود")
+                            val m = Regex("""bytes (\d+)-(\d+)/(\d+|\*)""").find(cr) ?: error("حدود الجزء غلط: $cr")
+                            if (m.groupValues[1].toLong() != pos) error("الجزء بدأ من مكان غلط")
+                            total = m.groupValues[3].toLongOrNull() ?: error("حجم الملف مش معروف")
+                            val want = m.groupValues[2].toLong() - pos + 1
+                            val n = body.byteStream().copyTo(os)
+                            if (n != want) error("جزء ناقص ($n من $want)")
+                            pos += n
+                        }
+                        else -> error("التحميل رجع ${resp.code}")
+                    }
+                    if (total > 0) progress((pos * 100 / total).toInt())
                 }
             }
         }
+        if (f.length() != total) error("حجم الملف ${f.length()} مش مطابق $total")
     }
 
     private fun publish(ctx: Context, src: File, name: String, mime: String) {
@@ -113,7 +139,11 @@ object HdDownload {
         }
         val r = ctx.contentResolver
         val uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: error("التنزيلات مش متاحة")
-        r.openOutputStream(uri)!!.use { os -> src.inputStream().use { it.copyTo(os) } }
-        cv.clear(); cv.put(MediaStore.Downloads.IS_PENDING, 0); r.update(uri, cv, null, null)
+        try {
+            val n = r.openOutputStream(uri)!!.use { os -> src.inputStream().use { it.copyTo(os) } }
+            if (n != src.length()) error("الحفظ في التنزيلات ناقص")
+            cv.clear(); cv.put(MediaStore.Downloads.IS_PENDING, 0)
+            if (r.update(uri, cv, null, null) != 1) error("الملف ما اتنشرش في التنزيلات")
+        } catch (e: Throwable) { runCatching { r.delete(uri, null, null) }; throw e }
     }
 }

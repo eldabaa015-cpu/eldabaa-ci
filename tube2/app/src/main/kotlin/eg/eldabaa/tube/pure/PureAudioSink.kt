@@ -27,6 +27,7 @@ class PureAudioSink(sink: AudioSink) : ForwardingAudioSink(sink) {
     private var lastPts = Long.MIN_VALUE
     private var gains = FloatArray(4096)
     private var pure = ShortArray(8192)
+    private companion object { const val LOOK = 12300L }
 
     override fun configure(inputFormat: Format, specifiedBufferSize: Int, outputChannels: IntArray?) {
         enc = inputFormat.pcmEncoding; ch = inputFormat.channelCount; rate = inputFormat.sampleRate
@@ -67,8 +68,9 @@ class PureAudioSink(sink: AudioSink) : ForwardingAudioSink(sink) {
         ramp.run(frames, gains) { k ->
             if (!want || t == null) return@run false
             val f = floor(start44 + k * step).toLong()
-            if (f < curFrom || f + 1 >= curEnd) { curEnd = t.readyEnd(f); curFrom = f; if (curEnd < 0) curFrom = Long.MAX_VALUE }
-            curEnd > f + 1
+            // بنبص قدام قد المزج (2048) عشان النزول للأصلي يخلص قبل أي جزء مش جاهز، فالأصلي عمره ما يتخفّض على فراغ
+            if (f < curFrom || f + LOOK >= curEnd) { curEnd = t.readyEnd(f); curFrom = f; if (curEnd < 0) curFrom = Long.MAX_VALUE }
+            curEnd > f + LOOK || (curEnd >= t.frames && curEnd > f + 1)
         }
         val b = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
         val base = buffer.position()
@@ -84,7 +86,8 @@ class PureAudioSink(sink: AudioSink) : ForwardingAudioSink(sink) {
             for (c in 0 until ch) {
                 val idx = base + (k * ch + c) * 2
                 val o = b.getShort(idx).toFloat()
-                val p = when { ch == 1 -> (pl + pr) / 2; c == 0 -> pl; c == 1 -> pr; else -> 0f }
+                // قنوات زيادة عن الاستريو (5.1): ناخد النقي في النص، مش صفر (الصفر كان بيكتم صوت المنشد)
+                val p = when { ch == 1 -> (pl + pr) / 2; c == 0 -> pl; c == 1 -> pr; else -> (pl + pr) / 2 }
                 b.putShort(idx, (g * p + (1 - g) * o).toInt().coerceIn(-32768, 32767).toShort())
             }
         }
