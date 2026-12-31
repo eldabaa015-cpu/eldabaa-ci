@@ -111,29 +111,30 @@ fun LibraryScreen(store: Store, onOpen: (VideoItem) -> Unit) {
 }
 
 @Composable
-fun SettingsScreen() {
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("الإعدادات", fontSize = 20.sp)
-        Spacer(Modifier.height(12.dp))
-        Text("رقم النسخة: ${BuildConfig.VERSION_NAME}")
-        Spacer(Modifier.height(12.dp))
-        val maxH by eg.eldabaa.tube.data.AppSettings.maxHeight.collectAsState()
-        Text("أعلى جودة للتشغيل", fontSize = 16.sp)
-        Row {
-            eg.eldabaa.tube.data.AppSettings.choices.forEach { h ->
-                FilterChip(selected = maxH == h, onClick = { eg.eldabaa.tube.data.AppSettings.setMaxHeight(h) },
-                    label = { Text("${h}p") }, modifier = Modifier.padding(4.dp).testTag("q$h"))
+fun SettingsScreen(onSite: (SiteTile) -> Unit = {}) {
+    var more by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        item {
+            val pure by eg.eldabaa.tube.pure.PureEngine.status.collectAsState()
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text("شيل الموسيقى", fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Switch(checked = pure.on, onCheckedChange = { eg.eldabaa.tube.pure.PureEngine.setEnabled(it) }, modifier = Modifier.testTag("pureSwitch"))
             }
         }
-        Text("التحديثات: هتبقى هنا مع أول نسخة موقّعة")
-        Spacer(Modifier.height(12.dp))
-        val pure by eg.eldabaa.tube.pure.PureEngine.status.collectAsState()
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) {
-                Text("شيل الموسيقى من الفيديوهات", fontSize = 16.sp)
-                Text("بيتعمل جوه التليفون. الفيديو بيشتغل على طول بصوته، والصوت من غير موسيقى بيدخل لوحده أول ما يجهز.", fontSize = 13.sp)
+        item {
+            val maxH by eg.eldabaa.tube.data.AppSettings.maxHeight.collectAsState()
+            Text("الجودة", fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+            Row {
+                eg.eldabaa.tube.data.AppSettings.choices.forEach { h ->
+                    FilterChip(selected = maxH == h, onClick = { eg.eldabaa.tube.data.AppSettings.setMaxHeight(h) },
+                        label = { Text("${h}p") }, modifier = Modifier.padding(4.dp).testTag("q$h"))
+                }
             }
-            Switch(checked = pure.on, onCheckedChange = { eg.eldabaa.tube.pure.PureEngine.setEnabled(it) }, modifier = Modifier.testTag("pureSwitch"))
         }
+        item { Text("النسخة ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, modifier = Modifier.padding(vertical = 12.dp)) }
+        item {
+            TextButton(onClick = { more = !more }, modifier = Modifier.testTag("more")) { Text(if (more) "إخفاء المواقع التانية" else "مواقع تانية") }
+        }
+        if (more) item { Box(Modifier.height(520.dp)) { SitesGrid(onSite) } }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Subscriptions
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,6 +49,7 @@ class MainActivity : ComponentActivity() {
     private var voiceText by mutableStateOf<String?>(null)
     private var site by mutableStateOf<SiteTile?>(null)
     private var channel by mutableStateOf<String?>(null)
+    private var reel by mutableStateOf<Pair<List<VideoItem>, Int>?>(null)
     private var pendingStartMs = 0L
 
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -65,33 +67,34 @@ class MainActivity : ComponentActivity() {
                 TubeTheme {
                     var tab by rememberSaveable { mutableIntStateOf(0) }
                     val playing = current
-                    BackHandler(enabled = playing != null || channel != null) {
-                        when { fullscreen -> setFull(false); channel != null -> channel = null; else -> current = null }
+                    BackHandler(enabled = playing != null || channel != null || reel != null) {
+                        when { fullscreen -> setFull(false); channel != null -> channel = null; reel != null -> { reel = null; controller?.pause() }; else -> current = null }
                     }
                     val openChannel = channel
+                    val openReel = reel
                     val openSite = site
-                    if (openChannel != null) {
+                    if (openReel != null && openChannel == null) {
+                        ShortsReel(openReel.first, openReel.second, controller, onClose = { reel = null; controller?.pause() }) { v -> store.watched(v) }
+                    } else if (openChannel != null) {
                         ChannelScreen(openChannel, store, onOpen = { channel = null; open(it) }, onClose = { channel = null })
                     } else if (playing != null) {
                         PlayerScreen(controller, playing, store, fullscreen, ::setFull, ::open, ::enterPip, onChannel = { channel = it })
                     } else if (openSite != null) {
                         SiteBrowser(openSite, onClose = { site = null }) { url -> open(VideoItem(url, "", "", 0, -1, null, url.contains("/shorts/"))) }
                     } else Scaffold(bottomBar = {
+                        // 3 أيقونات زي يوتيوب: الرئيسية، شورتس، أنا (بصورة الحساب)
+                        val account by store.account.collectAsState()
                         NavigationBar {
                             NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text("الرئيسية") })
-                            NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Filled.Subscriptions, null) }, label = { Text("الاشتراكات") })
-                            NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Filled.Apps, null) }, label = { Text("المواقع") })
-                            NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Filled.VideoLibrary, null) }, label = { Text("مكتبتي") })
-                            NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("الإعدادات") })
+                            NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Filled.Bolt, null) }, label = { Text("شورتس") })
+                            NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Avatar(account?.photo, 26) }, label = { Text("أنا") })
                         }
                     }) { pad ->
                         Box(Modifier.padding(pad)) {
                             when (tab) {
                                 0 -> HomeScreen(store, ::open, ::askVoice, voiceText)
-                                1 -> LibraryScreen(store, ::open)
-                                3 -> SitesGrid { site = it }
-                                4 -> SubscriptionsScreen(store, ::open) { channel = it }
-                                else -> SettingsScreen()
+                                1 -> ShortsScreen(store, controller) { list, i -> reel = list to i }
+                                else -> ProfileScreen(store, ::open, { channel = it }) { site = it }
                             }
                         }
                     }

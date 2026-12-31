@@ -13,24 +13,25 @@ class UiTest {
     @get:Rule(order = 0) val notif: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.POST_NOTIFICATIONS)
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
 
-    @Test fun arabicTabsAndSearchExist() {
+    /** تعليمة عمرو (4): 3 أيقونات تحت بالظبط زي يوتيوب. و(3): الإعدادات أساسي والمواقع مطوية. */
+    @Test fun threeTabsLikeYoutube() {
         rule.onNodeWithText("الرئيسية").assertIsDisplayed()
-        rule.onNodeWithText("مكتبتي").assertIsDisplayed().performClick()
-        rule.onNodeWithText("شاهد لاحقًا (0)", substring = true).assertExists()
-        rule.onNodeWithText("الإعدادات").performClick()
-        rule.onNodeWithText("رقم النسخة", substring = true).assertExists()
-        rule.onNodeWithText("الرئيسية").performClick()
+        rule.onNodeWithText("شورتس").assertIsDisplayed()
+        rule.onNodeWithText("أنا").assertIsDisplayed()
+        rule.onAllNodes(hasText("مكتبتي") or hasText("المواقع") or hasText("الاشتراكات")).assertCountEquals(0)
         rule.onNodeWithTag("search").assertExists()
-        rule.onNodeWithText("اقتراحات").assertExists()
-    }
-
-    @Test fun sixteenSiteTilesWithLogos() {
-        rule.onNodeWithText("المواقع").performClick()
+        rule.onNodeWithText("أنا").performClick()
+        rule.onNodeWithTag("profile").assertExists()
+        rule.onNodeWithText("الإعدادات").performClick()
+        rule.onNodeWithTag("pureSwitch").assertExists()
+        rule.onNodeWithText("النسخة", substring = true).assertExists()
+        rule.onAllNodesWithContentDescription("يوتيوب ميوزك").assertCountEquals(0)   // مطوية
+        rule.onNodeWithTag("more").performClick()
         val names = listOf("يوتيوب", "يوتيوب ميوزك", "فيسبوك", "إنستجرام", "تيك توك", "إكس", "سناب شات", "تليجرام",
             "ساوند كلاود", "فيميو", "ديلي موشن", "تويتش", "بنترست", "ريديت", "ثريدز", "سبوتيفاي")
         var found = 0
         for (n in names) { rule.onNodeWithContentDescription(n).performScrollTo().assertExists(); found++ }
-        android.util.Log.i("TUBE_RESULT", "site tiles: $found/16 with logo")
+        android.util.Log.i("TUBE_RESULT", "tabs=3 settings basic, site tiles after expand: $found/16")
     }
 
     @Test fun rotate50TimesNoCrash() {

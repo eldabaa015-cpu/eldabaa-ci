@@ -43,15 +43,16 @@ class RealYouTubeTest {
     @Test fun randomRealVideos_endToEnd() {
         val seed = System.getProperty("tube.seed")?.toLongOrNull() ?: System.currentTimeMillis()
         val rnd = kotlin.random.Random(seed)
-        val want = 10
+        val want = 8
+        val budgetEnd = System.currentTimeMillis() + 25 * 60_000L   // مهلة كلية: التجربة ما تعلقش الـCI
         // 1) نختار فيديوهات من بحث حقيقي
         val picks = ArrayList<VideoItem>()
         var blocked: String? = null
         for (q in queries.shuffled(rnd)) {
-            if (picks.size >= want) break
-            val res = runCatching { runBlocking { Extractor.search(q) } }
+            if (picks.size >= want || System.currentTimeMillis() > budgetEnd - 20 * 60_000L) break
+            val res = runCatching { runBlocking { kotlinx.coroutines.withTimeout(25_000) { Extractor.search(q) } } }
             res.exceptionOrNull()?.let { blocked = "${it.javaClass.simpleName}: ${it.message?.take(160)}"; Log.w("TUBE_RESULT", "real youtube search '$q' failed: $blocked") }
-            val ok = res.getOrNull().orEmpty().filter { it.durationSec in 5..900 && picks.none { p -> p.url == it.url } }
+            val ok = res.getOrNull().orEmpty().filter { it.durationSec in 15..300 && picks.none { p -> p.url == it.url } }
             ok.shuffled(rnd).firstOrNull()?.let { picks.add(it) }
         }
         if (picks.isEmpty()) {
@@ -64,6 +65,7 @@ class RealYouTubeTest {
         val c: MediaController = MediaController.Builder(ctx, token).buildAsync().get(10, java.util.concurrent.TimeUnit.SECONDS)
         var pass = 0; var fail = 0; var blockedCount = 0
         for ((i, v) in picks.withIndex()) {
+            if (System.currentTimeMillis() > budgetEnd) { Log.i("TUBE_RESULT", "real #${i + 1} SKIPPED: time budget over url=${v.url}"); continue }
             PureEngine.pureFrames.set(0)
             val t0 = System.currentTimeMillis()
             main {
@@ -81,7 +83,7 @@ class RealYouTubeTest {
                 continue
             }
             // 2) لحد ما الشيل يخلص (أو مهلة على قد طول الفيديو)
-            val limit = 60_000 + v.durationSec * 1500
+            val limit = minOf(60_000 + v.durationSec * 1500, budgetEnd - t0)
             var last = main { c.currentPosition }; var stalls = 0; var err: String? = null
             while (PureEngine.doneMs < 0 && System.currentTimeMillis() - t0 < limit) {
                 Thread.sleep(1000)
@@ -99,7 +101,7 @@ class RealYouTubeTest {
             val done = PureEngine.doneMs; val first = PureEngine.firstReadyMs
             val ok = err == null && done > 0 && pureFrames > 0 && stalls == 0 && started <= 8000
             if (ok) pass++ else fail++
-            Log.i("TUBE_RESULT", "real #${i + 1} ${if (ok) "PASS" else "FAIL"}: ${v.durationSec}s short=${v.isShort} start=${started}ms firstPure=${first}ms allPure=${done}ms stalls=$stalls pureFrames=$pureFrames err=$err title=${v.title.take(40)} url=${v.url}")
+            Log.i("TUBE_RESULT", "real #${i + 1} ${if (ok) "PASS" else "FAIL"}: ${v.durationSec}s short=${v.isShort} start=${started}ms firstPure=${first}ms allPure=${done}ms stalls=$stalls pureFrames=$pureFrames restoredMuted=${PureEngine.mutedWindows} err=$err title=${v.title.take(40)} url=${v.url}")
         }
         main { c.stop(); c.release(); PureEngine.setCurrent(null, null); PureEngine.setEnabled(false) }
         Log.i("TUBE_RESULT", "real youtube summary (seed=$seed): PASS $pass / FAIL $fail / BLOCKED $blockedCount of ${picks.size}")

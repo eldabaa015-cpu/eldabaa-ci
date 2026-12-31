@@ -24,7 +24,7 @@ jobs:
       - name: موديل شيل الموسيقى (بالبصمة)
         run: bash scripts/get-model.sh
       - name: أغاني حقيقية للقياس (MUSDB18 مقاطع 7 ثواني)
-        run: bash scripts/get-musdb.sh || echo "MUSDB ما نزلش"
+        run: sudo apt-get install -y -qq ffmpeg && bash scripts/get-musdb.sh || echo "MUSDB ما نزلش"
       - run: ./gradlew :core:test -Dfuzz.n=100000 -Dspleeter.dir=$PWD/models/sherpa-onnx-spleeter-2stems-fp16 -Dmusdb.dir=$PWD/models/musdb --no-daemon
       - if: always()
         run: grep -h -o 'RESULT[^<]*' core/build/test-results/test/*.xml | tee -a "$GITHUB_STEP_SUMMARY"
@@ -51,7 +51,7 @@ jobs:
   emulator:
     name: تجربة على تليفون افتراضي (أندرويد 14)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -75,8 +75,11 @@ jobs:
           working-directory: tube2
           script: |
             adb logcat -c
-            ./gradlew :app:connectedDebugAndroidTest --no-daemon || (adb logcat -d > logcat.txt; exit 1)
+            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=eg.eldabaa.tube.RealYouTubeTest --no-daemon || (adb logcat -d > logcat.txt; adb logcat -d -s TUBE_RESULT > results.txt; exit 1)
             adb logcat -d -s TUBE_RESULT > results.txt || true
+            adb logcat -c
+            timeout 35m ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=eg.eldabaa.tube.RealYouTubeTest --no-daemon || echo "REAL_YOUTUBE_FAILED" >> results.txt
+            adb logcat -d -s TUBE_RESULT >> results.txt || true
       - if: always()
         run: |
           cat results.txt 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true

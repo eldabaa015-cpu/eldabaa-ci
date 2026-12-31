@@ -3,6 +3,7 @@ package eg.eldabaa.tube.pure
 import android.content.Context
 import android.util.Log
 import eg.eldabaa.tube.core.pure.Assembler
+import eg.eldabaa.tube.core.pure.MuteGuard
 import eg.eldabaa.tube.core.pure.Resampler
 import eg.eldabaa.tube.core.pure.SegmentPlan
 import eg.eldabaa.tube.core.pure.Spleeter
@@ -43,6 +44,8 @@ object PureEngine {
     @Volatile var firstReadyMs = -1L; private set
     @Volatile var doneMs = -1L; private set
     val pureFrames = AtomicLong()
+    /** عدد أنصاص الثواني اللي كانت هتتكتم ورجعت للأصلي (للقياس). */
+    @Volatile var mutedWindows = 0
 
     private lateinit var app: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -154,6 +157,9 @@ object PureEngine {
                     val i = plan.next(playhead44, done) ?: break
                     val (l, r) = readInput(inCh, dec.frames, rate, plan.inputStart(i), plan.seg)
                     val (vl, vr) = sp.separate(l, r)
+                    // ممنوع الكتم: أي نص ثانية النقي فيها صامت والأصلي مسموع بترجع للأصلي
+                    val restored = MuteGuard.apply(vl, l) + MuteGuard.apply(vr, r)
+                    if (restored > 0) { mutedWindows += restored; Log.w(TAG, "جزء $i: $restored نافذة كانت هتتكتم ورجعت للأصلي") }
                     asm.accept(i, vl, vr); done[i] = true
                     t.publish(asm.ready.ranges().flatMap { listOf(it.first, it.second) }.toLongArray())
                     if (firstReadyMs < 0) firstReadyMs = (System.nanoTime() - t0) / 1_000_000

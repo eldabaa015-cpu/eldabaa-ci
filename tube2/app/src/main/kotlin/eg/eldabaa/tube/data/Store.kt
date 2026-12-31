@@ -22,6 +22,14 @@ class Store(context: Context) {
     /** القنوات اللي اشتركت فيها (محفوظة على التليفون). */
     val subscriptions: StateFlow<List<Channel>> = _subs
     data class Channel(val url: String, val name: String, val avatar: String?)
+    /** الحساب المربوط (من دخول جوجل): الاسم والصورة، محفوظين عشان يبانوا على طول. */
+    data class Account(val name: String, val photo: String?, val handle: String?)
+    private val _account = MutableStateFlow<Account?>(null)
+    val account: StateFlow<Account?> = _account
+    fun setAccount(a: Account?) {
+        _account.value = a
+        prefs.edit().apply { if (a == null) remove("account") else putString("account", JSONObject().put("n", a.name).put("p", a.photo ?: "").put("h", a.handle ?: "").toString()) }.apply()
+    }
     fun isSubscribed(url: String) = url in subs
     fun toggleSubscribe(url: String, name: String, avatar: String?) {
         subMeta[url] = name to avatar
@@ -74,6 +82,7 @@ class Store(context: Context) {
             arr("history").forEach { history.add(it) }
             arr("searches").forEach { searches.add(it) }
             JSONArray(prefs.getString("subs", "[]")).let { a -> for (i in 0 until a.length()) { val o = a.getJSONObject(i); val u = o.getString("u"); subMeta[u] = o.optString("n") to o.optString("a").ifEmpty { null }; subs.add(u) } }
+            prefs.getString("account", null)?.let { val o = JSONObject(it); _account.value = Account(o.getString("n"), o.optString("p").ifEmpty { null }, o.optString("h").ifEmpty { null }) }
         }.onFailure { android.util.Log.e("Store", "المكتبة ما اتقرتش", it) }
         publish()
     }
