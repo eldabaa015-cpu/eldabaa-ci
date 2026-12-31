@@ -161,7 +161,14 @@ class MainActivity : ComponentActivity() {
 
     private fun setFull(on: Boolean) {
         fullscreen = on
-        requestedOrientation = if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        // ملء الشاشة على شكل الفيديو: طولي (شورت) يفضل طولي، عرضي يلف عرضي
+        val vs = controller?.videoSize
+        val tall = vs != null && vs.width > 0 && vs.height > vs.width
+        requestedOrientation = when {
+            !on -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            tall -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
         val ic = WindowCompat.getInsetsController(window, window.decorView)
         if (on) { ic.hide(WindowInsetsCompat.Type.systemBars()); ic.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
         else ic.show(WindowInsetsCompat.Type.systemBars())

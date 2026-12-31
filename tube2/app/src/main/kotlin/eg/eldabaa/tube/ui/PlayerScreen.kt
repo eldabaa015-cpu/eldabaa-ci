@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -37,6 +39,14 @@ import eg.eldabaa.tube.pure.PureEngine
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.Alignment
+import eg.eldabaa.tube.core.pickNext
+import eg.eldabaa.tube.player.UpNext
 
 /** المشغّل غامق دايمًا. التحكم كله على الفيديو ومرة واحدة، وبيختفي بعد 3 ثواني. */
 @OptIn(UnstableApi::class)
@@ -66,20 +76,32 @@ fun PlayerScreen(
     val downloads by HdDownload.progress.collectAsState()
     val dlPercent = downloads.filterKeys { it.startsWith(video.url + "|") }.values.maxOrNull()
     var dlMenu by remember { mutableStateOf(false) }
+    var saveSheet by remember { mutableStateOf(false) }
+    val queue by UpNext.items.collectAsState()
+    // الطابور من غير الفيديو اللي شغال دلوقتي
+    val upcoming = queue.filter { it.url != video.url }
+    val related = details?.related.orEmpty()
+    // اللي هيشتغل بعده: أول واحد في «التالي»، وإلا أول مقترح
+    val next = pickNext(upcoming, related)
+    val playNext: (VideoItem) -> Unit = { v -> UpNext.remove(v.url); onOpen(v) }
 
     LaunchedEffect(video.url) {
         runCatching { Extractor.load(video.url) }.onSuccess { p ->
             details = p
             // فيديو اتفتح من مشاركة (من غير عنوان): نكمّل بياناته في السجل بدل سطر فاضي
             if (video.title.isBlank()) store.watched(video.copy(title = p.title, channel = p.channel, durationSec = p.durationSec, thumb = p.thumb))
-            // اللي بعده: نجيب مصدر صوته ونسلّمه لشيل الموسيقى يجهّزه بعد ما الحالي يخلص
-            p.related.firstOrNull()?.let { n ->
-                runCatching { Extractor.load(n.url) }.getOrNull()?.let { np ->
-                    if (np.hlsUrl == null && np.audioUrl != null) PureEngine.setNext(n.url, np.audioUrl)
-                }
-            }
         }
             .onFailure { android.util.Log.e("Player", "details", it) }
+    }
+    // الفيديو اتفتح: لو كان في الطابور يتشال منه
+    LaunchedEffect(video.url) { UpNext.remove(video.url) }
+    // اللي بعده (أول الطابور، وإلا أول مقترح): نجيب مصدر صوته ونسلّمه لشيل الموسيقى يجهّزه بعد ما الحالي يخلص.
+    // كل ما الطابور يتغير أو فيديو يخلص، اللي عليه الدور بيتسلّم هو كمان.
+    LaunchedEffect(video.url, next?.url) {
+        val n = next ?: return@LaunchedEffect
+        runCatching { Extractor.load(n.url) }.getOrNull()?.let { np ->
+            if (np.hlsUrl == null && np.audioUrl != null) PureEngine.setNext(n.url, np.audioUrl)
+        }
     }
     DisposableEffect(controller) {
         val l = object : Player.Listener {
@@ -118,7 +140,7 @@ fun PlayerScreen(
                     controller = controller,
                     onSwipe = if (video.isShort || (details?.durationSec ?: 0L) in 1L..61L) { up ->
                         // الشورتس: لفوق = اللي بعده، لتحت = اللي قبله
-                        if (up) (details?.related?.firstOrNull { it.isShort } ?: details?.related?.firstOrNull())?.let(onOpen)
+                        if (up) (upcoming.firstOrNull() ?: details?.related?.firstOrNull { it.isShort } ?: details?.related?.firstOrNull())?.let(playNext)
                         else store.watchHistory.value.getOrNull(1)?.let(onOpen)
                     } else null,
                     onSingleTap = { playerView?.showController() },
@@ -130,18 +152,40 @@ fun PlayerScreen(
                 )
             }
             if (ended) {
-                val next = details?.related?.firstOrNull()
                 EndChoices(
                     hasNext = next != null,
-                    onNext = { next?.let(onOpen) },
+                    onNext = { next?.let(playNext) },
                     onReplay = { ended = false; controller?.seekTo(0); controller?.play() },
                     onStop = { ended = false; controller?.pause() },
                 )
+                // تشغيل تلقائي للي بعده بعد 5 ثواني (شغّله تاني / وقف بيلغوه)
+                if (next != null) {
+                    var left by remember(next.url) { mutableIntStateOf(5) }
+                    LaunchedEffect(next.url) {
+                        while (left > 0) { delay(1000); left-- }
+                        playNext(next)
+                    }
+                    Text("هيشتغل بعده خلال $left ثانية: ${next.title}", color = Color.White, fontSize = 13.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).testTag("autoNext"))
+                }
             }
             error?.let { msg ->
                 Column(Modifier.align(androidx.compose.ui.Alignment.Center).background(Color(0xCC000000)).padding(16.dp)) {
                     Text(msg, color = Color.White)
-                    TextButton(onClick = { error = null; controller?.prepare(); controller?.play() }) { Text("حاول تاني") }
+                    TextButton(onClick = {
+                        error = null
+                        controller?.let { c ->
+                            // رابط جديد من يوتيوب (مش نفس الرابط المحروق) ونكمّل من نفس الثانية
+                            val pos = c.currentPosition
+                            Extractor.evict(video.url)
+                            c.setMediaItem(MediaItem.Builder().setMediaId(video.url)
+                                .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse(video.url)).build())
+                                .setMediaMetadata(MediaMetadata.Builder().setTitle(details?.title ?: video.title).setArtist(details?.channel ?: video.channel).build())
+                                .build(), pos)
+                            c.prepare(); c.play()
+                        }
+                    }) { Text("حاول تاني") }
                 }
             }
         }
@@ -190,12 +234,52 @@ fun PlayerScreen(
                     }
                 }
             }
+            OutlinedButton(onClick = { saveSheet = true }, modifier = Modifier.padding(4.dp).testTag("saveToPlaylist")) {
+                Text("حفظ في قايمة", color = Color.White)
+            }
             OutlinedButton(onClick = onPip, modifier = Modifier.padding(4.dp)) { Text("نافذة صغيرة", color = Color.White) }
         }
+        if (saveSheet) {
+            // فيديو اتفتح من مشاركة: نكمّل بياناته قبل ما يتحفظ في القايمة
+            val item = details?.let { p ->
+                video.copy(title = video.title.ifBlank { p.title }, channel = video.channel.ifBlank { p.channel },
+                    durationSec = if (video.durationSec > 0) video.durationSec else p.durationSec, thumb = video.thumb ?: p.thumb)
+            } ?: video
+            SaveToPlaylistSheet(store, item, onDismiss = { saveSheet = false })
+        }
         pure.error?.let { Text(it, color = Color(0xFFFFB4A9), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp)) }
-        Text("التالي", color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 12.dp))
-        LazyColumn(Modifier.weight(1f)) {
-            items(details?.related.orEmpty(), key = { it.url }) { v -> VideoRow(v, dark = true) { onOpen(v) } }
+        LazyColumn(Modifier.weight(1f).testTag("upNextList")) {
+            if (upcoming.isNotEmpty()) {
+                item {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("التالي (${upcoming.size})", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { UpNext.clear() }) { Text("امسح التالي", color = TubeColors.Turquoise) }
+                    }
+                }
+                items(upcoming, key = { "q|" + it.url }) { v ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { VideoRow(v, dark = true) { playNext(v) } }
+                        IconButton(onClick = { UpNext.remove(v.url) }) { Icon(Icons.Filled.Close, contentDescription = "شيل من التالي", tint = Color.White) }
+                    }
+                }
+            }
+            item { Text("مقترحات", color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
+            items(related.distinctBy { it.url }, key = { "r|" + it.url }) { v ->
+                val queued = queue.any { it.url == v.url }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { VideoRow(v, dark = true) { onOpen(v) } }
+                    IconButton(
+                        onClick = {
+                            if (queued) UpNext.remove(v.url)
+                            else { UpNext.add(v); Toast.makeText(ctx, "اتضاف للتالي", Toast.LENGTH_SHORT).show() }
+                        },
+                        modifier = Modifier.testTag("addUpNext"),
+                    ) {
+                        Icon(if (queued) Icons.Filled.Check else Icons.Filled.Add,
+                            contentDescription = if (queued) "في التالي" else "ضيف للتالي", tint = Color.White)
+                    }
+                }
+            }
         }
     }
 }

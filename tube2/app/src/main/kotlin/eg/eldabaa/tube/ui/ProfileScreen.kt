@@ -38,9 +38,11 @@ fun ProfileScreen(store: Store, onOpen: (VideoItem) -> Unit, onChannel: (String)
         "settings" -> { SubPage("الإعدادات", { page = "" }) { SettingsScreen() }; return }
         "downloads" -> { SubPage("التحميلات", { page = "" }) { DownloadsScreen() }; return }
         "sites" -> { SubPage("المواقع", { page = "" }) { SitesGrid(onSite) }; return }
+        "playlists" -> { SubPage("القوايم", { page = "" }) { PlaylistScreen(store, onOpen) }; return }
     }
     val hist by store.watchHistory.collectAsState()
     val subs by store.subscriptions.collectAsState()
+    val playlists by store.playlists.collectAsState()
     val account by store.account.collectAsState()
     val link = rememberAccountLink(store)
     LazyColumn(Modifier.fillMaxSize().testTag("profile")) {
@@ -78,6 +80,7 @@ fun ProfileScreen(store: Store, onOpen: (VideoItem) -> Unit, onChannel: (String)
         item { MenuRow(Icons.Filled.Subscriptions, "الاشتراكات (${subs.size})") { page = "subs" } }
         item { MenuRow(Icons.Filled.Download, "التحميلات") { page = "downloads" } }
         item { MenuRow(Icons.Filled.VideoLibrary, "المكتبة: السجل وشاهد لاحقًا") { page = "library" } }
+        item { MenuRow(Icons.Filled.Bookmarks, "القوايم (${playlists.size})") { page = "playlists" } }
         item { MenuRow(Icons.Filled.Apps, "المواقع") { page = "sites" } }
         item { MenuRow(Icons.Filled.Settings, "الإعدادات") { page = "settings" } }
     }

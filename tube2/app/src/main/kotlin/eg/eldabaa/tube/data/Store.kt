@@ -2,6 +2,7 @@ package eg.eldabaa.tube.data
 
 import android.content.Context
 import eg.eldabaa.tube.core.OrderedList
+import eg.eldabaa.tube.core.PlaylistBook
 import eg.eldabaa.tube.net.VideoItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +50,24 @@ class Store(context: Context) {
     val watchHistory: StateFlow<List<VideoItem>> = _history
     val searchHistory: StateFlow<List<String>> = _searches
 
+    /** قوايم التشغيل اللي المستخدم عملها (اسم + فيديوهات بالترتيب). */
+    data class Playlist(val id: String, val name: String, val videos: List<VideoItem>)
+    private val book = PlaylistBook()
+    private val _playlists = MutableStateFlow<List<Playlist>>(emptyList())
+    val playlists: StateFlow<List<Playlist>> = _playlists
+
+    /** بيرجع id القايمة، أو null لو الاسم فاضي. */
+    fun createPlaylist(name: String): String? {
+        var id: String
+        do { id = "pl" + System.currentTimeMillis().toString(36) + (0..9999).random() } while (book.get(id) != null)
+        return book.create(name, id)?.also { save() }
+    }
+    fun renamePlaylist(id: String, name: String): Boolean = book.rename(id, name).also { if (it) save() }
+    fun deletePlaylist(id: String) { if (book.delete(id)) save() }
+    fun addToPlaylist(id: String, v: VideoItem) { meta[v.url] = v; if (book.add(id, v.url)) save() }
+    fun removeFromPlaylist(id: String, url: String) { if (book.remove(id, url)) save() }
+    fun isInPlaylist(id: String, url: String) = book.contains(id, url)
+
     init { load() }
 
     fun isLater(url: String) = url in later
@@ -62,17 +81,19 @@ class Store(context: Context) {
         _later.value = later.toList().mapNotNull { meta[it] }
         _history.value = history.toList().mapNotNull { meta[it] }
         _searches.value = searches.toList()
+        _playlists.value = book.all().map { e -> Playlist(e.id, e.name, e.videos.toList().mapNotNull { meta[it] }) }
         _subs.value = subs.toList().map { u -> subMeta[u].let { Channel(u, it?.first ?: "", it?.second) } }
     }
 
     private fun save() {
         val m = JSONObject()
-        (later.toList() + history.toList()).distinct().forEach { u -> meta[u]?.let { m.put(u, it.toJson()) } }
+        (later.toList() + history.toList() + book.allVideos()).distinct().forEach { u -> meta[u]?.let { m.put(u, it.toJson()) } }
         prefs.edit()
             .putString("meta", m.toString())
             .putString("later", JSONArray(later.toList()).toString())
             .putString("history", JSONArray(history.toList()).toString())
             .putString("searches", JSONArray(searches.toList()).toString())
+            .putString("playlists", JSONArray(book.all().map { e -> JSONObject().put("id", e.id).put("n", e.name).put("v", JSONArray(e.videos.toList())) }).toString())
             .putString("subs", JSONArray(subs.toList().map { u -> JSONObject().put("u", u).put("n", subMeta[u]?.first ?: "").put("a", subMeta[u]?.second ?: "") }).toString())
             .apply()
         publish()
@@ -87,6 +108,12 @@ class Store(context: Context) {
             arr("history").forEach { history.add(it) }
             arr("searches").forEach { searches.add(it) }
             JSONArray(prefs.getString("subs", "[]")).let { a -> for (i in 0 until a.length()) { val o = a.getJSONObject(i); val u = o.getString("u"); subMeta[u] = o.optString("n") to o.optString("a").ifEmpty { null }; subs.add(u) } }
+            JSONArray(prefs.getString("playlists", "[]")).let { a ->
+                for (i in 0 until a.length()) {
+                    val o = a.getJSONObject(i); val v = o.optJSONArray("v") ?: JSONArray()
+                    book.restore(o.getString("id"), o.optString("n"), List(v.length()) { v.getString(it) })
+                }
+            }
             prefs.getString("account", null)?.let { val o = JSONObject(it); _account.value = Account(o.getString("n"), o.optString("p").ifEmpty { null }, o.optString("h").ifEmpty { null }) }
         }.onFailure { android.util.Log.e("Store", "المكتبة ما اتقرتش", it) }
         publish()
