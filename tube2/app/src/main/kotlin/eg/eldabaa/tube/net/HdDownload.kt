@@ -55,7 +55,10 @@ object HdDownload {
                 Kind.AUDIO -> { fetch(audioUrl!!, out) { onProgress(it * 95 / 100) } }
                 Kind.VIDEO_PURE -> { val p = pure ?: error("الصوت النقي مش جاهز"); fetch(videoUrl!!, v) { onProgress(it * 80 / 100) }
                     eg.eldabaa.tube.pure.AacEncoder.encode(p.file, p.frames, a); onProgress(92); mux(v, a, out) }
-                Kind.AUDIO_PURE -> { val p = pure ?: error("الصوت النقي مش جاهز"); eg.eldabaa.tube.pure.AacEncoder.encode(p.file, p.frames, out); onProgress(95) }
+                Kind.AUDIO_PURE -> { val p = pure ?: error("الصوت النقي مش جاهز")
+                    // صوت من غير موسيقى ومن غير سكتات طويلة (أقصى 0.2 ث)
+                    val tight = File(dir, "tight.pcm"); val n = eg.eldabaa.tube.pure.SilenceCompact.compact(p.file, p.frames, tight); onProgress(50)
+                    eg.eldabaa.tube.pure.AacEncoder.encode(tight, n, out); onProgress(95) }
             }
             val audioOnly = kind == Kind.AUDIO || kind == Kind.AUDIO_PURE
             val file = "$name.${if (audioOnly) "m4a" else "mp4"}"

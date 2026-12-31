@@ -24,7 +24,7 @@ fun choices(p: Playable, pureReady: Boolean): List<Pair<String, List<DlChoice>>>
     val a = p.dlAudioBytes
     val audio = listOf(
         DlChoice(HdDownload.Kind.AUDIO, 0, null, a, "صوت M4A"),
-        DlChoice(HdDownload.Kind.AUDIO_PURE, 0, null, if (a > 0) a else -1, if (pureReady) "صوت من غير موسيقى" else "صوت من غير موسيقى (شغّل «شيل الموسيقى» الأول)"),
+        DlChoice(HdDownload.Kind.AUDIO_PURE, 0, null, if (a > 0) a else -1, if (pureReady) "صوت من غير موسيقى ومن غير سكتات طويلة" else "صوت من غير موسيقى (شغّل «شيل الموسيقى» الأول)"),
     )
     val vids = p.dlVideos.flatMap { o ->
         val total = if (o.bytes > 0 && a > 0) o.bytes + a else -1
