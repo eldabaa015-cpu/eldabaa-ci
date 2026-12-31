@@ -49,6 +49,7 @@ fun ProfileScreen(store: Store, onOpen: (VideoItem) -> Unit, onChannel: (String)
                 Avatar(account?.photo, 64)
                 Column(Modifier.padding(horizontal = 12.dp).weight(1f)) {
                     Text(account?.name ?: "حسابك", fontSize = 20.sp, modifier = Modifier.testTag("accountName"))
+                    account?.handle?.let { Text(it, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("accountHandle")) }
                     Text("${subs.size} اشتراك", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -148,7 +149,7 @@ fun rememberAccountLink(store: Store): AccountLink {
             kotlinx.coroutines.withTimeout(90_000) {
                 eg.eldabaa.tube.net.YouTubeApi.load(token) { me ->
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                        store.setAccount(Store.Account(me.name, me.avatar.ifBlank { null }, null))
+                        store.setAccount(Store.Account(me.name, me.avatar.ifBlank { null }, me.handle))
                         store.importSubs(me.subs.map { Store.Channel("https://www.youtube.com/channel/" + it.channelId, it.title, it.avatar.ifBlank { null }) })
                     }
                 }
