@@ -62,6 +62,7 @@ jobs:
           T=tube-test-${GITHUB_SHA::7}
           cp app/build/outputs/apk/staging/app-staging.apk "EldabaaTube-test-${GITHUB_SHA::7}.apk"
           mkdir -p staging && cp app/build/outputs/apk/staging/app-staging.apk staging/
+          python3 ../.github/scripts/check16k.py staging/app-staging.apk | tee -a "$GITHUB_STEP_SUMMARY"
           sha256sum EldabaaTube-test-*.apk | tee -a "$GITHUB_STEP_SUMMARY"
           unzip -l EldabaaTube-test-*.apk | grep -o 'lib/[^/]*/' | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY"
           gh release create "$T" EldabaaTube-test-*.apk --prerelease --target "$GITHUB_SHA" --title "نسخة تجربة ${GITHUB_SHA::7}" --notes "نسخة تجربة (debug) بتتركب جنب النسخة الأصلية. مش للنشر." || gh release upload "$T" EldabaaTube-test-*.apk --clobber
@@ -81,6 +82,7 @@ jobs:
         include:
           - { api: 29, arch: x86_64 }
           - { api: 34, arch: x86_64 }
+          - { api: 35, arch: x86_64, target: google_apis_ps16k }
     steps:
       - uses: actions/download-artifact@v4
         with: { name: tube-staging-apk, path: apk }
@@ -92,14 +94,15 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: google_apis
+          target: ${{ matrix.target || 'google_apis' }}
           arch: ${{ matrix.arch }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: .
           script: |
             ls -la apk
-            adb install -r apk/app-staging.apk 2>&1 | tee install.txt
+            adb shell getconf PAGE_SIZE | tee -a install.txt
+            adb install -r apk/app-staging.apk 2>&1 | tee -a install.txt
             grep -q Success install.txt
             adb shell monkey -p com.eldabaa.amrtube.f41.t2test -c android.intent.category.LAUNCHER 1
             sleep 15

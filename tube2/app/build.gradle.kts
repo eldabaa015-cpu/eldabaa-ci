@@ -93,7 +93,7 @@ dependencies {
     implementation("androidx.media3:media3-datasource-okhttp:1.5.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // شيل الموسيقى جوه التليفون (موديل Spleeter في assets/spleeter، بيتنزل وقت البناء ويتأكد ببصمته)
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")  // 1.32: كل المكتبات متظبطة على صفحات 16KB (أندرويد 17 بيرفض غير كده)
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("com.github.TeamNewPipe:NewPipeExtractor:${providers.gradleProperty("newpipe").getOrElse("v0.24.4")}")
