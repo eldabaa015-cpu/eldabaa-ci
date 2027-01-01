@@ -66,8 +66,20 @@ jobs:
           sha256sum EldabaaTube-test-*.apk | tee -a "$GITHUB_STEP_SUMMARY"
           unzip -l EldabaaTube-test-*.apk | grep -o 'lib/[^/]*/' | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY"
           gh release create "$T" EldabaaTube-test-*.apk --prerelease --target "$GITHUB_SHA" --title "نسخة تجربة ${GITHUB_SHA::7}" --notes "نسخة تجربة (debug) بتتركب جنب النسخة الأصلية. مش للنشر." || gh release upload "$T" EldabaaTube-test-*.apk --clobber
+      - name: نسخة release من غير توقيع لميوز يوقّعها بمفتاح grok42 (+ نسخة موقّعة بمفتاح التجربة لفحص التركيب بس)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          U=app/build/outputs/apk/release/app-release-unsigned.apk
+          python3 ../.github/scripts/check16k.py "$U" | tee -a "$GITHUB_STEP_SUMMARY"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -c -P 16 -v 4 "$U" | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --out staging/app-release-dbg.apk "$U"
+          V=EldabaaTube-2.2.0-vc143-${GITHUB_SHA::7}-unsigned.apk
+          cp "$U" "$V"; sha256sum "$V" | tee -a "$GITHUB_STEP_SUMMARY"
+          T=tube-muse-${GITHUB_SHA::7}
+          gh release create "$T" "$V" --prerelease --target "$GITHUB_SHA" --title "لميوز: release من غير توقيع ${GITHUB_SHA::7}" --notes "يتوقّع بمفتاح grok42 بس (apksigner v1+v2+v3) وبعدين يتركب فوق grok42 vc141." || gh release upload "$T" "$V" --clobber
       - uses: actions/upload-artifact@v4
-        with: { name: tube-staging-apk, path: tube2/staging/app-staging.apk, retention-days: 14 }
+        with: { name: tube-staging-apk, path: "tube2/staging/*.apk", retention-days: 14 }
       - uses: actions/upload-artifact@v4
         with: { name: tube-debug-apk, path: tube2/app/build/outputs/apk/debug/*.apk, retention-days: 14 }
 
@@ -111,6 +123,10 @@ jobs:
             adb shell monkey -p com.eldabaa.amrtube.f41.t2test -c android.intent.category.LAUNCHER 1
             sleep 15
             adb shell pidof com.eldabaa.amrtube.f41.t2test | tee pid.txt || true
+            adb install --no-streaming apk/app-release-dbg.apk 2>&1 | tee rel.txt; grep -q Success rel.txt
+            adb shell monkey -p com.eldabaa.amrtube.f41 -c android.intent.category.LAUNCHER 1; sleep 15
+            adb shell pidof com.eldabaa.amrtube.f41 | tee relpid.txt || true; test -s relpid.txt
+            echo "RELEASE (minify) OK api=${{ matrix.api }} pid=$(cat relpid.txt)" >> "$GITHUB_STEP_SUMMARY"
             adb logcat -d -b crash | tail -60 | tee crash.txt || true
             adb logcat -d | grep -E "AndroidRuntime|FATAL|linker|dlopen|page size|16 ?KB|eldabaa" | tail -60 | tee -a crash.txt || true
             echo "CRASH LOG api=${{ matrix.api }}:" >> "$GITHUB_STEP_SUMMARY"; head -40 crash.txt >> "$GITHUB_STEP_SUMMARY" || true

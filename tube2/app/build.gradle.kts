@@ -9,10 +9,11 @@ android {
     compileSdk = 35
     defaultConfig {
         // قرار عمرو 28 ديسمبر: يتركب فوق F45 بنفس الحزمة والمفتاح (التوقيع عند صاحب المفتاح بس).
-        applicationId = "com.eldabaa.amrtube.f41"
+        // اسم الحزمة ورقم النسخة ممكن يتغيروا وقت البناء (-PappId= و -Pvc=) عشان يطابقوا النسخة المتركبة عند عمرو
+        applicationId = (project.findProperty("appId") as String?) ?: "com.eldabaa.amrtube.f41"
         minSdk = 29
         targetSdk = 35
-        versionCode = 143
+        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 143
         versionName = "2.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("ar")
