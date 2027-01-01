@@ -107,7 +107,10 @@ jobs:
             grep -q Success install.txt
             adb shell monkey -p com.eldabaa.amrtube.f41.t2test -c android.intent.category.LAUNCHER 1
             sleep 15
-            adb shell pidof com.eldabaa.amrtube.f41.t2test | tee pid.txt
+            adb shell pidof com.eldabaa.amrtube.f41.t2test | tee pid.txt || true
+            adb logcat -d -b crash | tail -60 | tee crash.txt || true
+            adb logcat -d | grep -E "AndroidRuntime|FATAL|linker|dlopen|page size|16 ?KB|eldabaa" | tail -60 | tee -a crash.txt || true
+            echo "CRASH LOG api=${{ matrix.api }}:" >> "$GITHUB_STEP_SUMMARY"; head -40 crash.txt >> "$GITHUB_STEP_SUMMARY" || true
             test -s pid.txt
             adb shell dumpsys package com.eldabaa.amrtube.f41.t2test | grep -E "versionCode|primaryCpuAbi" | tee -a install.txt
             echo "INSTALL OK api=${{ matrix.api }} ${{ matrix.arch }}: $(cat install.txt | tr '\n' ' ')" >> "$GITHUB_STEP_SUMMARY"
