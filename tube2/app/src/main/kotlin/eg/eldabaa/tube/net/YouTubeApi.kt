@@ -14,7 +14,8 @@ import kotlin.coroutines.coroutineContext
 /** بيانات الحساب من YouTube Data API v3 الرسمي: الاسم والصورة أول حاجة، وبعدين الاشتراكات صفحة صفحة. */
 object YouTubeApi {
     data class Sub(val title: String, val avatar: String, val channelId: String)
-    data class Me(val name: String, val avatar: String, val channelId: String, val subs: List<Sub>, val complete: Boolean)
+    /** handle = الـ@ بتاع القناة (snippet.customUrl)، null لو القناة مالهاش. */
+    data class Me(val name: String, val avatar: String, val channelId: String, val subs: List<Sub>, val complete: Boolean, val handle: String? = null)
 
     private val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(25, TimeUnit.SECONDS).build()
@@ -28,7 +29,8 @@ object YouTubeApi {
         val name = sn.optString("title"); val channelId = item.optString("id")
         val avatar = (th?.optJSONObject("high") ?: th?.optJSONObject("medium") ?: th?.optJSONObject("default"))?.optString("url").orEmpty()
         if (name.isBlank() || channelId.isBlank()) error("E_NO_CHANNEL")
-        onPage(Me(name, avatar, channelId, emptyList(), false))
+        val handle = handleOf(sn.optString("customUrl"))
+        onPage(Me(name, avatar, channelId, emptyList(), false, handle))
         val subs = ArrayList<Sub>(); val seenTok = HashSet<String>(); val seenCh = HashSet<String>()
         var tok: String? = null; var pages = 0
         do {
@@ -47,8 +49,15 @@ object YouTubeApi {
                 subs += Sub(s.optString("title"), s.optJSONObject("thumbnails")?.optJSONObject("default")?.optString("url").orEmpty(), id)
             }
             tok = page.optString("nextPageToken").ifBlank { null }
-            onPage(Me(name, avatar, channelId, subs.toList(), tok == null))
+            onPage(Me(name, avatar, channelId, subs.toList(), tok == null, handle))
         } while (tok != null)
-        Me(name, avatar, channelId, subs.toList(), true)
+        Me(name, avatar, channelId, subs.toList(), true, handle)
+    }
+
+    /** customUrl بييجي «@name» (أو قديم من غير @): بيرجع دايمًا بـ@، وnull لو فاضي. */
+    fun handleOf(customUrl: String?): String? {
+        val c = customUrl?.trim().orEmpty()
+        if (c.isEmpty() || c == "null") return null
+        return if (c.startsWith("@")) c else "@$c"
     }
 }
