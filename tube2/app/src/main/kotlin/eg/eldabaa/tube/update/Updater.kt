@@ -24,6 +24,7 @@ import java.security.MessageDigest
 /**
  * التحديث التلقائي: بيقرا فولدر التحديثات، ولو فيه رقم أعلى بينزّله بنسبة %، ويتأكد من البصمة والحزمة والرقم والشهادة،
  * وبعدين يفتح صفحة التثبيت (ولو السماح مش مفعّل بيفتح صفحة السماح الأول). مستحيل ينزّل نسخة أقدم.
+ * كله لوحده: أول ما يلاقي نسخة أعلى بيبدأ ينزّلها، وأول ما تجهز بيفتح التثبيت مرة واحدة (والنسبة باينة طول الوقت).
  */
 object Updater {
     sealed interface State {
@@ -44,17 +45,44 @@ object Updater {
         _state.value = State.Checking
         val app = ctx.applicationContext
         scope.launch {
+            var auto: UpdateFeed.Result.Update? = null
             _state.value = runCatching {
                 val page = OkDownloader.instance.client.newCall(Request.Builder()
                     .url("https://drive.google.com/embeddedfolderview?id=${UpdateFeed.FOLDER_ID}")
                     .header("User-Agent", OkDownloader.USER_AGENT).build()).execute().use { it.body?.string() }
                 when (val r = UpdateFeed.pick(page, BuildConfig.VERSION_CODE) { sha256(File(app.applicationInfo.sourceDir)) }) {
-                    is UpdateFeed.Result.Update -> State.Available(r)
+                    is UpdateFeed.Result.Update -> State.Available(r).also { auto = r }
                     UpdateFeed.Result.UpToDate -> State.UpToDate
                     is UpdateFeed.Result.Unverified -> State.Failed("تعذّر التحقق من التحديث. جرّب تاني")
                 }
             }.getOrElse { State.Failed("تعذّر التحقق من التحديث. اتأكد من النت وجرّب تاني") }
+            // لقى نسخة أعلى: التنزيل بيبدأ لوحده من غير ما يستنى دوسة
+            auto?.let { if (_state.value is State.Available) download(app, it) }
         }
+    }
+
+    @Volatile private var foreground = false
+    @Volatile private var openedFor = -1L          // النسخة اللي فتحنا لها التثبيت لوحده (مرة واحدة بس)
+    @Volatile private var waitingPermission = false // فتحنا صفحة السماح ومستنيين يرجع
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** الشاشة ظهرت/اختفت: لو التحديث جاهز ولسه ما فتحناش التثبيت (أو رجع من صفحة السماح وفعّله) بنفتحه. */
+    fun onForeground(ctx: Context, on: Boolean) {
+        foreground = on
+        if (on) autoOpen(ctx.applicationContext)
+    }
+
+    private fun autoOpen(app: Context) {
+        val s = _state.value as? State.Ready ?: return
+        if (!foreground) return   // التطبيق في الخلفية: نفتح أول ما يرجع
+        val allowed = Build.VERSION.SDK_INT < 26 || app.packageManager.canRequestPackageInstalls()
+        val code = s.u.code.toLong()
+        val open = when {
+            openedFor != code -> { openedFor = code; waitingPermission = !allowed; true }
+            waitingPermission && allowed -> { waitingPermission = false; true }
+            else -> false
+        }
+        if (open) main.post { runCatching { install(app, s.file) }.onFailure { android.util.Log.w("Updater", "فتح التثبيت", it) } }
     }
 
     fun download(ctx: Context, u: UpdateFeed.Result.Update) {
@@ -69,6 +97,7 @@ object Updater {
                 verify(app, f, u)
                 State.Ready(u, f)
             }.getOrElse { e -> f.delete(); State.Failed(e.message?.takeIf { it.any { c -> c in 'ء'..'ي' } } ?: "التحديث ما اتحملش. جرّب تاني") }
+            autoOpen(app)   // جاهز: التثبيت (أو صفحة السماح الأول) بيفتح لوحده مرة واحدة
         }
     }
 

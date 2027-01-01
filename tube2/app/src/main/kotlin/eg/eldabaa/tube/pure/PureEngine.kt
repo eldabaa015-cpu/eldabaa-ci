@@ -11,6 +11,8 @@ import eg.eldabaa.tube.net.OkDownloader
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
@@ -212,6 +214,81 @@ object PureEngine {
         post(key, Status(on = true, working = false, percent = 100))
         Log.i(TAG, "خلص: أول جزء ${firstReadyMs}ms، الكل ${doneMs}ms، ${plan.count} جزء، rate=$rate")
         trimCache(d)
+    }
+
+    /** تحميلات «من غير موسيقى» بتتفصل واحد ورا التاني (الموديل تقيل على الذاكرة)، والباقي مستني دوره. */
+    private val dlGate = Semaphore(1)
+
+    /**
+     * شيل الموسيقى من صوت كامل للتحميل أو لملف من التليفون، من غير ما يلمس المشغّل ولا الحالة ولا الكاش
+     * (نفس خط process: فك → Spleeter → MuteGuard → تجميع الأجزاء). source = رابط صوت أو مسار ملف (صوت أو فيديو).
+     * لو الفيديو ده خلص نقي قبل كده (key) بيتنسخ على طول. onProgress من 0 لـ100 بيتحرك مع كل جزء.
+     * بيرجّع (ملف PCM 44100 ستيريو 16 بت، عدد الفريمات).
+     */
+    suspend fun separateToFile(ctx: Context, source: String, out: File, key: String? = null, onProgress: (Int) -> Unit): Pair<File, Int> = withContext(Dispatchers.Default) {
+        init(ctx)
+        cachedFor(key)?.let { (f, frames) ->
+            if (runCatching { f.copyTo(out, overwrite = true) }.isSuccess && out.length() == frames * 4L) { onProgress(100); return@withContext out to frames }
+        }
+        if (!OrtNet.available(app)) error("شيل الموسيقى مش متاح على الموبايل ده")
+        onProgress(0)
+        dlGate.withPermit {
+            val work = File(out.parentFile, "sep-" + java.util.UUID.randomUUID()).apply { mkdirs() }
+            try {
+                val remote = source.startsWith("http")
+                val src = if (remote) File(work, "src.audio").also { f -> eg.eldabaa.tube.net.HdDownload.fetch(source, f) { onProgress(it * 15 / 100) } } else File(source)
+                ensureActive()
+                val pcm = File(work, "in.raw")
+                val myJob = coroutineContext[Job]
+                val dec = PcmDecoder.decode(src, pcm) { myJob?.isActive == false }
+                ensureActive()
+                if (remote) src.delete()
+                onProgress(20)
+                val rate = dec.sampleRate
+                val total44 = (dec.frames.toLong() * Spleeter.SR / rate).toInt()
+                if (total44 <= 0) error("الملف مفيهوش صوت")
+                val plan = SegmentPlan(total44)
+                val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
+                RandomAccessFile(out, "rw").use { raf ->
+                    raf.setLength(total44.toLong() * 4)
+                    val oc = raf.channel
+                    RandomAccessFile(pcm, "r").channel.use { inCh ->
+                        OrtNet(app, threads).use { net ->
+                            val sp = Spleeter(net)
+                            val asm = Assembler(plan) { s, l, r ->
+                                val bb = ByteBuffer.allocate(l.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+                                for (k in l.indices) bb.putShort(toS(l[k])).putShort(toS(r[k]))
+                                bb.flip(); oc.write(bb, s.toLong() * 4)
+                            }
+                            for (i in 0 until plan.count) {
+                                ensureActive()
+                                val (l, r) = readInput(inCh, dec.frames, rate, plan.inputStart(i), plan.seg)
+                                val (vl, vr) = sp.separate(l, r)
+                                MuteGuard.apply(vl, l); MuteGuard.apply(vr, r)   // ممنوع الكتم
+                                asm.accept(i, vl, vr)
+                                onProgress(20 + (i + 1) * 80 / plan.count)
+                            }
+                            if (asm.ready.covered() != total44.toLong()) error("النقي غطى ${asm.ready.covered()} من $total44")
+                        }
+                    }
+                    oc.force(false)
+                }
+                if (out.length() != total44 * 4L) error("الصوت النقي ناقص")
+                out to total44
+            } finally { work.deleteRecursively() }
+        }
+    }
+
+    /** الصوت النقي الكامل لو موجود: للفيديو الشغال، أو في الكاش بالمفتاح. */
+    private fun cachedFor(key: String?): Pair<File, Int>? {
+        if (key == null) return null
+        completeFor(key)?.let { t -> if (t.file.length() == t.frames * 4L) return t.file to t.frames }
+        val d = dir()
+        val sha = runCatching { JSONObject(File(d, "index.json").readText()).optString(key) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+        val m = runCatching { JSONObject(File(d, "$sha.json").readText()) }.getOrNull() ?: return null
+        val f = File(d, "$sha.pure")
+        val frames = m.optInt("frames", -1)
+        return if (m.optBoolean("complete") && frames > 0 && f.length() == frames * 4L) f to frames else null
     }
 
     /** المدخل بـ44100 لجزء: من الملف المؤقت، ولو المعدل مختلف بنحوّل بفلتر sinc. */
