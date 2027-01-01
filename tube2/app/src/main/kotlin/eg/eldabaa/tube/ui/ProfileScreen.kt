@@ -115,19 +115,43 @@ private fun SubPage(title: String, onBack: () -> Unit, content: @Composable () -
     }
 }
 
-/** التحميلات: اللي شغال دلوقتي بنسبته، والتحميل كمل في الخلفية حتى لو قفلت الصفحة. الملفات في التنزيلات/EldabaaTube. */
+/**
+ * التحميلات: اللي شغال دلوقتي بنسبته (بيكمّل في الخلفية حتى لو خرجت من التطبيق)، وتحتها كل الملفات اللي خلصت
+ * في التنزيلات/EldabaaTube، والدوسة على أي ملف تفتحه.
+ */
 @Composable
 fun DownloadsScreen() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val prog by eg.eldabaa.tube.net.HdDownload.progress.collectAsState()
     val names by eg.eldabaa.tube.net.HdDownload.names.collectAsState()
+    val doneCount by eg.eldabaa.tube.net.HdDownload.done.collectAsState()
+    val files by produceState(emptyList<eg.eldabaa.tube.net.HdDownload.DoneFile>(), doneCount) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { eg.eldabaa.tube.net.HdDownload.finished(ctx) }
+    }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp).testTag("downloads")) {
-        if (prog.isEmpty()) item { Text("مفيش تحميل شغال دلوقتي. اللي اتحمل موجود في مجلد التنزيلات على التليفون.") }
+        item { DownloadCount() }
+        if (prog.isEmpty()) item { Text("مفيش تحميل شغال دلوقتي.", modifier = Modifier.padding(vertical = 4.dp)) }
         items(prog.entries.toList(), key = { it.key }) { (k, pc) ->
             Column(Modifier.padding(vertical = 8.dp)) {
                 Text(names[k] ?: "فيديو", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 LinearProgressIndicator(progress = { pc / 100f }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
                 Text("$pc%", fontSize = 12.sp)
             }
+        }
+        item { Text("اللي اتحمل (${files.size})", fontSize = 16.sp, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)) }
+        if (files.isEmpty()) item { Text("لسه مفيش ملفات اتحملت.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        items(files, key = { "done:" + it.uri }) { f ->
+            ListItem(
+                headlineContent = { Text(f.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                supportingContent = { Text((if (f.mime.startsWith("video/")) "فيديو" else "صوت") + f.size.mb().let { if (it.isEmpty()) "" else " · $it" }, fontSize = 12.sp) },
+                leadingContent = { Icon(if (f.mime.startsWith("video/")) Icons.Filled.Movie else Icons.Filled.MusicNote, null) },
+                modifier = Modifier.testTag("doneFile").clickable {
+                    val i = android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime)
+                        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { ctx.startActivity(i) }.onFailure {
+                        android.widget.Toast.makeText(ctx, "مفيش برنامج على الموبايل يفتح الملف ده", android.widget.Toast.LENGTH_LONG).show()
+                    }
+                })
         }
     }
 }

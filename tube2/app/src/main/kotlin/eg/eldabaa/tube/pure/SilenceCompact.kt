@@ -1,16 +1,15 @@
 package eg.eldabaa.tube.pure
 
-import eg.eldabaa.tube.core.SilencePlanner
+import eg.eldabaa.tube.core.SilenceSplice
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.log10
-import kotlin.math.sqrt
 
 /**
  * قص السكتات الطويلة في الصوت النقي (تعليمة عمرو: زي متولي، أقصى سكوت حوالي 0.15–0.20 ث).
- * الكلام عمره ما يتقص: أي إطار 10 مللي فوق -40 dB محفوظ. بيرجّع عدد الفريمات بعد القص.
+ * الكلام عمره ما يتقص: أي إطار 10 مللي فوق -40 dB محفوظ. وعند كل وصلة مزج خطي 10 مللي (مفيش طقطقة).
+ * بيرجّع عدد الفريمات بعد القص. نفس المنطق مختبر في core (SilenceSpliceTest).
  */
 object SilenceCompact {
     const val MAX_GAP = 20   // 0.20 ث
@@ -20,30 +19,40 @@ object SilenceCompact {
         val fr = rate / 100
         val n = (frames + fr - 1) / fr
         val db = DoubleArray(n)
+        val tmp = ShortArray(fr * 2)
         RandomAccessFile(pcm, "r").channel.use { ch ->
             val bb = ByteBuffer.allocate(fr * 4).order(ByteOrder.LITTLE_ENDIAN)
             for (k in 0 until n) {
                 bb.clear(); var p = k.toLong() * fr * 4
                 while (bb.hasRemaining()) { val r = ch.read(bb, p); if (r <= 0) break; p += r }
-                bb.flip(); var s = 0.0; var c = 0
-                while (bb.remaining() >= 4) { val l = bb.short / 32768.0; val r = bb.short / 32768.0; s += l * l + r * r; c += 2 }
-                db[k] = if (c == 0 || s == 0.0) -120.0 else 20 * log10(sqrt(s / c))
+                bb.flip(); var c = 0
+                while (bb.remaining() >= 2 && c < tmp.size) tmp[c++] = bb.short
+                db[k] = SilenceSplice.rmsDb(tmp, c)
             }
         }
-        val speech = BooleanArray(n) { db[it] >= SilencePlanner.SILENCE_DB }
-        val map = SilencePlanner.plan(db, speech, MAX_GAP, KEEP_GAP)
-        var written = 0
+        val plan = SilenceSplice.plan(db, frames.toLong(), fr, MAX_GAP, KEEP_GAP)
+        var written = 0L
         RandomAccessFile(pcm, "r").channel.use { src -> RandomAccessFile(out, "rw").channel.use { dst ->
-            dst.truncate(0); var w = 0L
-            for (seg in map.segments) {
-                val a = seg.start.toLong() * fr; val b = minOf(frames.toLong(), seg.end.toLong() * fr)
-                if (b <= a) continue
-                var p = a * 4; val end = b * 4
-                while (p < end) { val m = src.transferTo(p, end - p, dst); if (m <= 0) break; p += m }
-                w += (b - a); 
-            }
-            written = w.toInt()
+            dst.truncate(0)
+            var rb = ByteBuffer.allocate(0).order(ByteOrder.LITTLE_ENDIAN)
+            var wb = ByteBuffer.allocate(0).order(ByteOrder.LITTLE_ENDIAN)
+            written = SilenceSplice.render(plan.lengths, fr, 2,
+                read = { seg, from, cnt, into ->
+                    if (rb.capacity() < cnt * 4) rb = ByteBuffer.allocate(cnt * 4).order(ByteOrder.LITTLE_ENDIAN)
+                    rb.clear(); rb.limit(cnt * 4)
+                    var p = (plan.starts[seg] + from) * 4
+                    while (rb.hasRemaining()) { val r = src.read(rb, p); if (r <= 0) break; p += r }
+                    rb.flip(); var k = 0
+                    while (rb.remaining() >= 2) into[k++] = rb.short
+                    while (k < cnt * 2) into[k++] = 0   // ملف ناقص: سكوت
+                },
+                write = { buf, cnt ->
+                    if (wb.capacity() < cnt * 4) wb = ByteBuffer.allocate(cnt * 4).order(ByteOrder.LITTLE_ENDIAN)
+                    wb.clear()
+                    for (k in 0 until cnt * 2) wb.putShort(buf[k])
+                    wb.flip(); while (wb.hasRemaining()) dst.write(wb)
+                })
         } }
-        return written
+        return written.toInt()
     }
 }

@@ -51,6 +51,8 @@ class MainActivity : ComponentActivity() {
     private var site by mutableStateOf<SiteTile?>(null)
     private var channel by mutableStateOf<String?>(null)
     private var reel by mutableStateOf<Pair<List<VideoItem>, Int>?>(null)
+    /** ملف صوت/فيديو جه من التليفون: مفتاح شغل «شيل الموسيقى من ملف». */
+    private var pureFile by mutableStateOf<String?>(null)
     private var pendingStartMs = 0L
 
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -75,7 +77,10 @@ class MainActivity : ComponentActivity() {
                     val openChannel = channel
                     val openReel = reel
                     val openSite = site
-                    if (openReel != null && openChannel == null) {
+                    val openFile = pureFile
+                    if (openFile != null) {
+                        PureFileScreen(openFile, onClose = { pureFile = null })
+                    } else if (openReel != null && openChannel == null) {
                         ShortsReel(openReel.first, openReel.second, controller, onClose = { reel = null; controller?.pause() }) { v -> store.watched(v) }
                     } else if (openChannel != null) {
                         ChannelScreen(openChannel, store, onOpen = { channel = null; open(it) }, onClose = { channel = null })
@@ -118,6 +123,9 @@ class MainActivity : ComponentActivity() {
         f.addListener({ controller = runCatching { f.get() }.getOrNull(); current?.let { if (controller?.currentMediaItem?.mediaId != it.url) play(it) } }, MoreExecutors.directExecutor())
     }
 
+    override fun onResume() { super.onResume(); eg.eldabaa.tube.update.Updater.onForeground(this, true) }
+    override fun onPause() { eg.eldabaa.tube.update.Updater.onForeground(this, false); super.onPause() }
+
     override fun onStop() {
         super.onStop()
         controller?.release(); controller = null  // الخدمة نفسها بتفضل شغالة في الخلفية
@@ -131,6 +139,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(i: Intent?) {
+        // ملف صوت أو فيديو (مشاركة أو فتح): شيل الموسيقى منه
+        val type = i?.type.orEmpty()
+        if (i != null && (i.action == Intent.ACTION_SEND || i.action == Intent.ACTION_VIEW) && (type.startsWith("audio/") || type.startsWith("video/"))) {
+            val uri = if (i.action == Intent.ACTION_SEND) androidx.core.content.IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java) else i.data
+            if (uri != null) pureFile = eg.eldabaa.tube.net.HdDownload.enqueueFile(this, uri, type)
+            return
+        }
         val text = when (i?.action) {
             Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
             Intent.ACTION_VIEW -> i.dataString
