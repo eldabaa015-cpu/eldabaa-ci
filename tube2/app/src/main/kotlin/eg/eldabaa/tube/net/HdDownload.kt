@@ -99,7 +99,7 @@ object HdDownload {
         names.update { it + (key to label) }
         DownloadService.start(app)
         scope.launch {
-            val r = runCatching { body(app) { pc -> progress.update { m -> if (key in m) m + (key to pc.coerceIn(0, 99)) else m } }
+            val r = runCatching { body(app) { pc -> progress.update { m -> if (key in m) m + (key to pc.coerceIn(0, 99)) else m } } }
             progress.update { it - key }; names.update { it - key }
             done.update { it + 1 }
             r.onFailure { e ->
