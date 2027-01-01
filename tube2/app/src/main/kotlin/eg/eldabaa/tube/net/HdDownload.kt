@@ -23,6 +23,8 @@ object HdDownload {
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     /** نسبة التحميل لكل فيديو (بيكمل حتى لو قفلت المشغّل أو خرجت من التطبيق: خدمة في المقدمة بإشعار). */
     val progress = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Int>>(emptyMap())
+    /** حجز ذرّي: ضغطتين على نفس التحميل في نفس اللحظة = شغل واحد بس. */
+    private val claimed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     /** اسم كل تحميل شغال (للعرض في صفحة التحميلات). */
     val names = kotlinx.coroutines.flow.MutableStateFlow<Map<String, String>>(emptyMap())
     /** بيزيد كل ما تحميل يخلص (صفحة التحميلات بتعيد قراية الملفات). */
@@ -67,7 +69,7 @@ object HdDownload {
         }.getOrNull() ?: uri.lastPathSegment ?: "ملف"
         val base = display.substringBeforeLast('.').ifBlank { display }
         launchJob(ctx, key, "$base (من غير موسيقى)") { a, onP ->
-            val dir = File(a.cacheDir, "dl/" + java.util.UUID.randomUUID()).apply { mkdirs() }
+            val dir = newJobDir(a)
             try {
                 val inF = File(dir, "in.media")
                 // ننسخ الملف على طول (إذن القراية ممكن يروح لما الشاشة تتقفل)
@@ -92,7 +94,7 @@ object HdDownload {
 
     /** شغل واحد في الخلفية بنسبته، والخدمة اللي في المقدمة شغالة طول ما فيه شغل (فالتحميل بيكمل لو خرجت من التطبيق). */
     private fun launchJob(ctx: Context, key: String, label: String, body: suspend (Context, (Int) -> Unit) -> String) {
-        if (key in progress.value) return
+        if (!claimed.add(key)) return
         val app = ctx.applicationContext
         outcomes.update { it - key }
         progress.update { it + (key to 0) }
@@ -100,7 +102,7 @@ object HdDownload {
         DownloadService.start(app)
         scope.launch {
             val r = runCatching { body(app) { pc -> progress.update { m -> if (key in m) m + (key to pc.coerceIn(0, 99)) else m } } }
-            progress.update { it - key }; names.update { it - key }
+            progress.update { it - key }; names.update { it - key }; claimed.remove(key)
             done.update { it + 1 }
             r.onFailure { e ->
                 android.util.Log.e("HdDownload", "فشل", e)
@@ -113,7 +115,7 @@ object HdDownload {
 
     suspend fun saveKind(ctx: Context, kind: Kind, videoUrl: String?, audioUrl: String?, title: String, pure: eg.eldabaa.tube.pure.PureEngine.Track?, key: String? = null, onProgress: (Int) -> Unit): String = withContext(Dispatchers.IO) {
         // مجلد لكل تحميل: تحميلين في نفس الوقت ما يمسحوش ملفات بعض
-        val dir = File(ctx.cacheDir, "dl/" + java.util.UUID.randomUUID()).apply { mkdirs() }
+        val dir = newJobDir(ctx)
         val v = File(dir, "v.part"); val a = File(dir, "a.part"); val out = File(dir, "out.mp4")
         // الصوت النقي: الجاهز لو كامل، وإلا شغل التحميل يشيل الموسيقى بنفسه (من رابط الصوت، أو من ملف الفيديو لو مدموج)
         fun readyPure() = pure?.takeIf { it.complete && it.file.length() == it.frames * 4L }
@@ -214,6 +216,7 @@ object HdDownload {
                             val len = body.contentLength()
                             val n = body.byteStream().copyTo(os)
                             if (len >= 0 && n != len) error("الملف وصل ناقص ($n من $len)")
+                            if (n <= 0L) error("رد فاضي (0 بايت)")
                             pos = n; total = n
                         }
                         206 -> {
@@ -235,7 +238,11 @@ object HdDownload {
         if (f.length() != total) error("حجم الملف ${f.length()} مش مطابق $total")
     }
 
+    private fun newJobDir(c: Context): File =
+        File(c.cacheDir, "dl/" + java.util.UUID.randomUUID()).also { check(it.mkdirs() || it.isDirectory) { "مش قادر أعمل فولدر التحميل" } }
+
     internal fun publish(ctx: Context, src: File, name: String, mime: String): android.net.Uri {
+        if (!src.isFile || src.length() <= 0L) error("ملف التحميل فاضي (0 بايت)")
         val cv = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
             put(MediaStore.Downloads.MIME_TYPE, mime)

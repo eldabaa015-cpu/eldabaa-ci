@@ -222,10 +222,10 @@ object PureEngine {
             if (!tmp.renameTo(metaFile(sha))) tmp.delete()
         } else Log.w(TAG, "الملف النقي ما اتحفظش في الكاش (حجم ${part.length()} من ${total44 * 4L}); الصوت شغال من الذاكرة بس")
         t.complete = true
-        if (bg) { t.close(); trimCache(d); return }
+        if (bg) { t.close(); trimCache(d, setOf(t.file.path)); return }
         post(key, Status(on = true, working = false, percent = 100))
         Log.i(TAG, "خلص: أول جزء ${firstReadyMs}ms، الكل ${doneMs}ms، ${plan.count} جزء، rate=$rate")
-        trimCache(d)
+        trimCache(d, setOf(t.file.path))
     }
 
     /** تحميلات «من غير موسيقى» بتتفصل واحد ورا التاني (الموديل تقيل على الذاكرة)، والباقي مستني دوره. */
@@ -332,11 +332,14 @@ object PureEngine {
     /** نفس تحميل الفيديو المحروس: كل جزء من مكانه، والحجم كامل، وإلا يفشل (مفيش صوت ناقص يتعلن 100%). */
     private fun download(url: String, f: File) = eg.eldabaa.tube.net.HdDownload.fetch(url, f) {}
 
-    private fun trimCache(d: File) {
+    /** الكاش لحد 1.5 جيجا: الأقدم يتمسح الأول، بس عمره ما يمسح اللي شغال دلوقتي ولا اللي لسه متحفظ. */
+    private fun trimCache(d: File, keep: Set<String>) {
+        val protect = keep + listOfNotNull(track?.file?.path)
         val files = d.listFiles { f -> f.name.endsWith(".pure") }?.sortedBy { it.lastModified() } ?: return
         var size = files.sumOf { it.length() }
         for (f in files) {
             if (size <= CACHE_LIMIT) break
+            if (f.path in protect) continue
             size -= f.length(); f.delete(); File(d, f.nameWithoutExtension + ".json").delete()
         }
     }
