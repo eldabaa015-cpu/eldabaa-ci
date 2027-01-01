@@ -108,19 +108,31 @@ object PureEngine {
                 Log.e(TAG, "شيل الموسيقى فشل", e)
                 post(key, Status(on = true, error = "شيل الموسيقى وقف، الفيديو شغال بصوته العادي"))
             }
-            // الفيديو الحالي خلص: نجهّز اللي بعده من غير موسيقى في الخلفية، فلما يبدأ يبقى جاهز من أول ثانية
-            val n = next
-            if (n != null && n.first != key && enabled) {
-                runCatching { process(n.first, n.second, System.nanoTime(), bg = true) }
-                    .onSuccess { Log.i(TAG, "التالي اتجهز من غير موسيقى") }
-                    .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "تجهيز التالي وقف", it) }
-            }
+            // الفيديو الحالي خلص: نجهّز كل اللي في القايمة من غير موسيقى في الخلفية (واحد ورا التاني)، فأي فيديو يخش يبدأ نقي من أول ثانية
+            prefetchQueue(key)
         }
     }
 
-    /** الفيديو اللي بعده في القايمة (المفتاح + مصدر الصوت): بيتجهز بعد ما الحالي يخلص. */
-    @Volatile private var next: Pair<String, String>? = null
-    fun setNext(key: String?, source: String?) { next = if (key != null && source != null) key to source else null }
+    /** طابور التالي (المفتاح + مصدر الصوت)، بالترتيب. كل واحد بيتحفظ في الكاش، ولو اتعمل قبل كده ما بيتعملش تاني. */
+    @Volatile private var queue: List<Pair<String, String>> = emptyList()
+    private val prepared = java.util.Collections.synchronizedSet(HashSet<String>())
+    fun setNext(key: String?, source: String?) { setQueue(if (key != null && source != null) listOf(key to source) else emptyList()) }
+    @Synchronized fun setQueue(items: List<Pair<String, String>>) {
+        queue = items.take(20)
+        // لو مفيش شغل دلوقتي (الحالي خلص)، نبدأ نجهّز الطابور على طول في نفس الخانة (مفيش شغلين بيكتبوا مع بعض)
+        if (enabled && job?.isActive != true && queue.any { it.first !in prepared && it.first != activeKey }) {
+            val cur = activeKey
+            job = scope.launch { prefetchQueue(cur) }
+        }
+    }
+    private suspend fun prefetchQueue(currentKey: String?) {
+        while (enabled) {
+            val n = queue.firstOrNull { it.first != currentKey && it.first !in prepared } ?: break
+            runCatching { process(n.first, n.second, System.nanoTime(), bg = true) }
+                .onSuccess { prepared += n.first; Log.i(TAG, "اتجهز من غير موسيقى: ${n.first}") }
+                .onFailure { if (it is CancellationException) throw it; prepared += n.first; Log.w(TAG, "تجهيز فيديو في الطابور وقف", it) }
+        }
+    }
 
     /** bg = تجهيز في الخلفية للفيديو اللي بعده: بيتحفظ في الكاش بس، من غير ما يلمس المشغّل ولا الحالة. */
     private suspend fun process(key: String, source: String, t0: Long, bg: Boolean = false) {

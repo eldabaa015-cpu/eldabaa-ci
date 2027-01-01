@@ -97,10 +97,13 @@ fun PlayerScreen(
     LaunchedEffect(video.url) { UpNext.remove(video.url) }
     // اللي بعده (أول الطابور، وإلا أول مقترح): نجيب مصدر صوته ونسلّمه لشيل الموسيقى يجهّزه بعد ما الحالي يخلص.
     // كل ما الطابور يتغير أو فيديو يخلص، اللي عليه الدور بيتسلّم هو كمان.
-    LaunchedEffect(video.url, next?.url) {
-        val n = next ?: return@LaunchedEffect
-        runCatching { Extractor.load(n.url) }.getOrNull()?.let { np ->
-            if (np.hlsUrl == null && np.audioUrl != null) PureEngine.setNext(n.url, np.audioUrl)
+    LaunchedEffect(video.url, queue.map { it.url }, next?.url) {
+        // كل فيديو في الطابور (وإلا أول مقترح) بيتسلّم لشيل الموسيقى يتجهز في الخلفية بالترتيب
+        val wanted = (queue.filter { it.url != video.url }.ifEmpty { listOfNotNull(next) }).take(20)
+        val list = ArrayList<Pair<String, String>>()
+        for (v in wanted) {
+            runCatching { Extractor.load(v.url) }.getOrNull()?.let { np -> if (np.hlsUrl == null && np.audioUrl != null) list += v.url to np.audioUrl }
+            PureEngine.setQueue(list.toList())
         }
     }
     DisposableEffect(controller) {
