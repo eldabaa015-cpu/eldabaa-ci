@@ -86,6 +86,11 @@ object Extractor {
         return d.await()
     }
 
+    /** الروابط اتحرقت (يوتيوب رد 403): نمسح النسخة المحفوظة للفيديو ده بكل الجودات عشان load الجاي يجيب روابط جديدة. */
+    fun evict(pageUrl: String) {
+        synchronized(recent) { recent.keys.removeAll { it.startsWith("$pageUrl@") } }
+    }
+
     private suspend fun loadNow(pageUrl: String, maxHeight: Int): Playable = withContext(Dispatchers.IO) {
         val info = StreamInfo.getInfo(yt, pageUrl)
         val video = info.videoOnlyStreams

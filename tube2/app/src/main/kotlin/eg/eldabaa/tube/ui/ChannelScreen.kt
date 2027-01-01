@@ -17,8 +17,10 @@ import coil.compose.AsyncImage
 import eg.eldabaa.tube.net.ChannelPage
 import eg.eldabaa.tube.net.Extractor
 import eg.eldabaa.tube.net.VideoItem
+import eg.eldabaa.tube.core.sortByViews
 
-/** صفحة القناة: صورة واسم وعدد المشتركين، وتبويب فيديوهات وشورتس. */
+/** صفحة القناة: صورة واسم وعدد المشتركين، وتبويب فيديوهات وشورتس، وفرز الأحدث / الأكثر مشاهدة. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChannelScreen(url: String, store: eg.eldabaa.tube.data.Store, onOpen: (VideoItem) -> Unit, onClose: () -> Unit) {
     val subsList by store.subscriptions.collectAsState()
@@ -26,6 +28,7 @@ fun ChannelScreen(url: String, store: eg.eldabaa.tube.data.Store, onOpen: (Video
     var page by remember(url) { mutableStateOf<ChannelPage?>(null) }
     var error by remember(url) { mutableStateOf<String?>(null) }
     var tab by remember(url) { mutableIntStateOf(0) }
+    var popular by remember(url) { mutableStateOf(false) }
     LaunchedEffect(url) {
         runCatching { Extractor.channelCached(url) }.onSuccess { page = it }
             .onFailure { error = "القناة ما فتحتش. اتأكد من النت وحاول تاني"; android.util.Log.e("Channel", url, it) }
@@ -52,8 +55,15 @@ fun ChannelScreen(url: String, store: eg.eldabaa.tube.data.Store, onOpen: (Video
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("الفيديوهات (${p.videos.size})") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("شورتس (${p.shorts.size})") })
             }
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !popular, onClick = { popular = false }, label = { Text("الأحدث") }, modifier = Modifier.testTag("sortNewest"))
+                FilterChip(selected = popular, onClick = { popular = true }, label = { Text("الأكثر مشاهدة") }, modifier = Modifier.testTag("sortPopular"))
+            }
+            val base = if (tab == 0) p.videos else p.shorts
+            // الأحدث = ترتيب يوتيوب نفسه؛ الأكثر مشاهدة = من الكبير للصغير
+            val shown = remember(base, popular) { if (popular) sortByViews(base.distinctBy { it.url }) { it.views } else base.distinctBy { it.url } }
             LazyColumn(Modifier.weight(1f)) {
-                items(if (tab == 0) p.videos else p.shorts, key = { it.url }) { v -> VideoRow(v) { onOpen(v) } }
+                items(shown, key = { it.url }) { v -> VideoRow(v) { onOpen(v) } }
             }
         }
     }

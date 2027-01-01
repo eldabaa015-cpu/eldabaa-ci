@@ -14,6 +14,9 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
+import androidx.media3.datasource.HttpDataSource
+import kotlinx.coroutines.launch
 import android.content.Context
 import eg.eldabaa.tube.pure.PureAudioSink
 import eg.eldabaa.tube.pure.PureEngine
@@ -68,7 +71,11 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         player.addListener(object : Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = tellPure(mediaItem)
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (mediaItem?.mediaId != refreshedFor) refreshedFor = null
+                tellPure(mediaItem)
+            }
+            override fun onPlayerError(error: PlaybackException) = refreshExpired(player, error)
         })
         session = MediaSession.Builder(this, player).setCallback(Callback()).build()
     }
@@ -84,6 +91,44 @@ class PlaybackService : MediaSessionService() {
             uri?.scheme == "file" -> uri.path?.let { p -> val f = java.io.File(p); PureEngine.setCurrent("file:$p:${f.length()}:${f.lastModified()}", p) }
             // بث مباشر أو فيديو مالوش صوت منفصل: نقول للمستخدم بالعربي بدل ما يفضل مستني من غير نسبة
             else -> { PureEngine.setCurrent(null, null); PureEngine.noSource() }
+        }
+    }
+
+    /** الفيديو اللي اتجابله رابط جديد بعد 403 (مرة واحدة بس لكل فيديو). */
+    private var refreshedFor: String? = null
+
+    private fun isExpiredLink(e: PlaybackException): Boolean {
+        if (e.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) return true
+        var c: Throwable? = e.cause
+        while (c != null) {
+            if (c is HttpDataSource.InvalidResponseCodeException && c.responseCode == 403) return true
+            c = c.cause
+        }
+        return false
+    }
+
+    /** يوتيوب رفض الرابط (403 / الرابط انتهى): نسحب الفيديو من جديد مرة واحدة ونكمّل من نفس الثانية. */
+    private fun refreshExpired(player: ExoPlayer, e: PlaybackException) {
+        if (!isExpiredLink(e)) return
+        val item = player.currentMediaItem ?: return
+        val page = item.requestMetadata.mediaUri?.toString() ?: item.mediaId
+        if (Uri.parse(page).scheme in setOf("file", "content", "asset")) return
+        if (refreshedFor == item.mediaId) return
+        refreshedFor = item.mediaId
+        val index = player.currentMediaItemIndex
+        val pos = player.currentPosition
+        scope.launch {
+            Extractor.evict(page)
+            val fresh = runCatching { resolve(item) }
+                .onFailure { android.util.Log.w("Playback", "تجديد الرابط فشل", it) }
+                .getOrNull() ?: return@launch
+            // المستخدم فتح فيديو تاني في الوقت ده: مانلمسش حاجة
+            if (player.currentMediaItem?.mediaId != item.mediaId || index >= player.mediaItemCount) return@launch
+            player.replaceMediaItem(index, fresh)
+            player.seekTo(index, pos)
+            player.prepare()
+            player.play()
+            android.util.Log.i("Playback", "الرابط اتجدد بعد ${e.errorCodeName} وكمل من ${pos / 1000}ث")
         }
     }
 
